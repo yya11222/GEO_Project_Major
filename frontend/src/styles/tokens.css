@@ -1,0 +1,42 @@
+/* GEO design tokens */
+:root {
+  /* Brand */
+  --navy: #101B35;
+  --navy-2: #17264A;
+  --navy-3: #22335F;
+  --teal: #16B8A6;
+  --teal-hover: #12A394;
+  --teal-ink: #0B7C70;      /* teal for text on light backgrounds (AA contrast) */
+  --teal-soft: #DDF5F2;
+  --violet: #8B7CF6;
+  --violet-ink: #5B4BD0;
+  --violet-soft: #EEEBFE;
+  --amber: #F4B860;
+  --amber-soft: #FDF1DE;
+
+  /* Surfaces and text */
+  --bg: #F5F7FC;
+  --card: #FFFFFF;
+  --text: #17233B;
+  --text-2: #64748B;
+  --line: #E4E8F1;
+  --line-2: #D3DAE8;
+
+  /* Status */
+  --success: #16A36A;  --success-soft: #DDF4E9;  --success-ink: #0E7A4F;
+  --warning: #E9A23B;  --warning-soft: #FCF0DB;  --warning-ink: #8A5A07;
+  --error:   #E15B64;  --error-soft:   #FBE5E7;  --error-ink:   #B3363F;
+
+  --font-head: "Manrope", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  --r-card: 14px;
+  --r-ctl: 10px;
+  --r-sm: 8px;
+  --shadow-1: 0 1px 2px rgba(16, 27, 53, 0.04), 0 4px 16px -8px rgba(16, 27, 53, 0.08);
+  --shadow-2: 0 2px 4px rgba(16, 27, 53, 0.05), 0 14px 32px -12px rgba(16, 27, 53, 0.18);
+  --shadow-pop: 0 24px 60px -20px rgba(2, 8, 24, 0.6);
+
+  --sidebar-w: 264px;
+  --topbar-h: 68px;
+}
