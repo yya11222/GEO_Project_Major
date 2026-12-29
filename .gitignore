@@ -2,23 +2,34 @@ venv/
 __pycache__/
 *.pyc
 .env
+.env.*
+!.env.example
+!backend/.env.example
+!frontend/.env.example
 *.html
+!frontend/index.html
 *.faiss
 geo_vector_metadata.json
 test_websites.txt
-.env
-node_modules/
-venv/
+
+# Local agent tooling
+.opencode/
 
 # Dependencies
 node_modules/
 frontend/node_modules/
 backend/node_modules/
+frontend/dist/
 
-# Environment files
-.env
-.env.*
-
-# Python virtual environment
-venv/
-__pycache__/
+# Generated backend data (keep the training CSV, seed lists and model artifact)
+backend/data/cache/
+backend/data/_backup_old/
+backend/data/dataset_enriched.csv
+backend/data/feature_cache.json
+backend/data/failures.csv
+backend/data/failed_urls.json
+backend/data/labels_cache.json
+backend/data/quality_report.json
+backend/data/*.log
+backend/data/geo.db
+backend/geo_report.html

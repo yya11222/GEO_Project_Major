@@ -8,3 +8,7 @@ google-generativeai
 python-dotenv
 fastapi
 uvicorn
+psycopg[binary]
+spacy
+xgboost
+joblib

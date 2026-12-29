@@ -1,0 +1,45 @@
+{
+  "model_version": "xgboost-20261229-192rows",
+  "trained_at": "2026-12-29T12:17:00.404710+00:00",
+  "rows": 192,
+  "queries": 30,
+  "unique_urls": 192,
+  "class_counts": {
+    "0": 149,
+    "1": 43
+  },
+  "positive_share": 0.224,
+  "evaluation": "stratified 5-fold cross-validation (out-of-fold predictions)",
+  "cv_folds": 5,
+  "fold_roc_auc": [
+    {
+      "fold": 1,
+      "roc_auc": 0.4926
+    },
+    {
+      "fold": 2,
+      "roc_auc": 0.4704
+    },
+    {
+      "fold": 3,
+      "roc_auc": 0.75
+    },
+    {
+      "fold": 4,
+      "roc_auc": 0.5792
+    },
+    {
+      "fold": 5,
+      "roc_auc": 0.7816
+    }
+  ],
+  "accuracy": 0.7448,
+  "precision": 0.35,
+  "recall": 0.1628,
+  "f1": 0.2222,
+  "roc_auc": 0.6009,
+  "majority_baseline_accuracy": 0.776,
+  "balanced_class_weights": false,
+  "probabilities_calibrated_to_citation_rate": true,
+  "warnings": []
+}

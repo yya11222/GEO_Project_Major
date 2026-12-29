@@ -11,7 +11,7 @@ export function saveHistory(items) {
   try { localStorage.setItem(HISTORY_KEY, JSON.stringify(items)); } catch { /* storage full or blocked */ }
 }
 
-export const DEFAULT_SETTINGS = { includeRecommendations: true };
+export const DEFAULT_SETTINGS = { includeRecommendations: true, includeCompetitors: true };
 export function loadSettings() {
   try {
     const raw = localStorage.getItem(SETTINGS_KEY);

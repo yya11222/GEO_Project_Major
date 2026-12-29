@@ -1,6 +1,6 @@
 import { BRAND, PRIORITIES, SIGNALS } from "./constants";
 import { fmtDate, fmtScore, hostOf, scoreTone } from "./format";
-import { buildObservations, buildSummary, groupByPriority } from "./insights";
+import { buildObservations, buildSummary, groupByPriority, totalPoints, weightOf } from "./insights";
 
 /**
  * Report download. Builds a standalone HTML report from a saved analysis entry
@@ -49,11 +49,14 @@ export function buildReportHtml(entry) {
   const obs = buildObservations(d);
   const groups = groupByPriority(d.recommendations);
   const recCount = (d.recommendations || []).length;
-  const total = SIGNALS.reduce((a, s) => a + (d.signals?.[s.key] ?? 0) * s.weight, 0);
+  const total = totalPoints(d);
 
-  const areaRows = SIGNALS.map((s) => `
+  const areaRows = SIGNALS.map((s) => {
+    const w = weightOf(d, s);
+    return `
       <tr><td>${esc(s.label)}</td><td class="n">${fmtScore(d.signals?.[s.key])}</td>
-      <td class="n">${Math.round(s.weight * 100)}%</td><td class="n">${fmtScore((d.signals?.[s.key] ?? 0) * s.weight)}</td></tr>`).join("");
+      <td class="n">${Math.round(w * 100)}%</td><td class="n">${fmtScore((d.signals?.[s.key] ?? 0) * w)}</td></tr>`;
+  }).join("");
 
   const issues = obs.length
     ? `<ul class="plain">${obs.map((o) => `<li>${esc(o.text)}</li>`).join("")}</ul>`
@@ -64,6 +67,12 @@ export function buildReportHtml(entry) {
         .map((k) => `<tr><td>${esc(k.term)}</td><td class="n">${Number(k.score).toFixed(3)}</td></tr>`).join("")}</tbody></table>`
     : `<p class="note">There wasn’t enough text to pick out main topics.</p>`;
 
+  const m = d.metrics || {};
+  const entities = p.entity_density ?? m.entity_density;
+  const facts = p.factual_density ?? m.factual_density;
+  const authLinks = p.authoritative_links ?? m.authoritative_links;
+  const extLinks = p.external_links ?? m.external_links;
+  const flesch = p.readability_flesch ?? m.readability_flesch;
   const profile = [
     ["Website", p.domain || hostOf(d.url)],
     ["Words of text", typeof p.word_count === "number" ? p.word_count.toLocaleString() : "—"],
@@ -71,7 +80,53 @@ export function buildReportHtml(entry) {
     ["Meta description", p.has_meta_description ? "Present" : "Missing"],
     ["Structured data", p.has_structured_data ? "Detected" : "Not detected"],
     ["Ads and promotions", `${p.ad_density_percent ?? 0}%`],
+    ["Flesch Reading Ease", typeof flesch === "number" ? fmtScore(flesch) : "Not measured"],
+    ["Named entities per 100 words", typeof entities === "number" ? fmtScore(entities, 2) : "Not measured"],
+    ["Numbers / statistics per 100 words", typeof facts === "number" ? fmtScore(facts, 2) : "Not measured"],
+    ["Authoritative links", typeof authLinks === "number" ? String(authLinks) : "Not measured"],
+    ["External links", typeof extLinks === "number" ? String(extLinks) : "Not measured"],
   ].map(([k, v]) => `<tr><td>${esc(k)}</td><td>${esc(v)}</td></tr>`).join("");
+
+  // Citation probability (from the XGBoost model captured with the analysis)
+  const cit = d.citation_prediction;
+  let citation;
+  if (cit && typeof cit.probability === "number") {
+    const pct = Math.round(Math.max(0, Math.min(1, cit.probability)) * 100);
+    const cm = cit.metrics || {};
+    const metaBits = [
+      cit.model_version ? `Model ${esc(cit.model_version)}` : "",
+      typeof cit.training_rows === "number" ? `trained on ${cit.training_rows} labelled pages` : "",
+      typeof cm.accuracy === "number" ? `accuracy ${(cm.accuracy * 100).toFixed(1)}%` : "",
+      typeof cm.f1 === "number" ? `F1 ${cm.f1.toFixed(2)}` : "",
+      typeof cm.roc_auc === "number" ? `ROC AUC ${cm.roc_auc.toFixed(2)}` : "",
+    ].filter(Boolean);
+    const impacts = (cit.feature_importance || []).slice(0, 6);
+    const weak = typeof cm.roc_auc === "number" && cm.roc_auc < 0.7;
+    citation = `
+      <p><strong style="font-size:32px">${pct}%</strong> <span class="note">estimated chance that AI search engines cite this page for its topic. This is separate from the GEO score.</span></p>
+      ${metaBits.length ? `<p class="note">${metaBits.join(" · ")}</p>` : ""}
+      ${weak ? `<p class="note"><strong>Limited model signal:</strong> accuracy is not better than a majority baseline and the training set is small. Treat this probability as one directional clue, not a guarantee.</p>` : ""}
+      ${impacts.length ? `<table><thead><tr><th>Feature that influenced the prediction</th><th class="n">Contribution (SHAP)</th></tr></thead><tbody>${impacts
+        .map((f) => `<tr><td>${esc(f.feature || f.key)}</td><td class="n">${Number(f.contribution) > 0 ? "+" : ""}${Number(f.contribution).toFixed(3)}</td></tr>`)
+        .join("")}</tbody></table>` : ""}`;
+  } else {
+    citation = `<p class="note">${esc(d.citation_prediction_error || "No citation prediction is stored for this report.")}</p>`;
+  }
+
+  // Discovered competitor pages (real search results captured with the analysis)
+  const comp = d.competitors;
+  let competitors;
+  if (!comp) {
+    competitors = `<p class="note">${d.competitors_skipped ? "Competitor discovery was switched off for this analysis." : "This report was saved before automatic competitor discovery, so no competitor pages are stored with it."}</p>`;
+  } else if (comp.status === "ok" && (comp.candidates || []).length) {
+    competitors = `
+      <p class="note">Top-ranking pages for “${esc(comp.topic || d.target_query || "")}”${comp.provider ? ` (source: ${esc(comp.provider)})` : ""}. Open this report in the app to run the live side-by-side comparison against these pages.</p>
+      <table><thead><tr><th>#</th><th>Page</th><th>Website</th></tr></thead><tbody>${comp.candidates
+        .map((c, i) => `<tr><td>${i + 1}</td><td>${c.url ? `<a href="${esc(c.url)}">${esc(c.title || c.domain || c.url)}</a>` : "—"}</td><td>${esc(c.domain || "")}</td></tr>`)
+        .join("")}</tbody></table>`;
+  } else {
+    competitors = `<p class="note">${esc(comp.message || "No usable competitor pages were discovered for this topic.")}</p>`;
+  }
 
   let recs;
   if (!recCount) {
@@ -103,12 +158,17 @@ export function buildReportHtml(entry) {
 
   <h2>Score by area</h2>
   <table><thead><tr><th>Area</th><th class="n">Score</th><th class="n">Counts for</th><th class="n">Points</th></tr></thead>
-  <tbody>${areaRows}<tr><td colspan="3"><strong>Overall score</strong></td><td class="n"><strong>${fmtScore(total)}</strong></td></tr></tbody></table>
+  <tbody>${areaRows}<tr><td colspan="3"><strong>Overall score</strong></td><td class="n"><strong>${fmtScore(d.overall_geo_score ?? total)}</strong></td></tr></tbody></table>
+
+  <h2>Citation probability</h2>${citation}
 
   <h2>Identified issues</h2>${issues}
   <h2>Main topics</h2>${topics}
   <h2>Page profile</h2><table><tbody>${profile}</tbody></table>
-  <h2>AI recommendations</h2>${recs}
+
+  <h2>Competitor landscape</h2>${competitors}
+
+  <h2>Recommendations</h2>${recs}
 
   <footer>Generated by ${esc(BRAND.name)} on ${esc(fmtDate(new Date().toISOString()))}. Scores reflect the page at the time it was analyzed.</footer>
 </div></body></html>`;

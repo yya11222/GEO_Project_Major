@@ -1,0 +1,193 @@
+query,url,structure_score,readability_flesch,semantic_relevance,credibility,ad_density_percent,word_count,has_author,has_meta_description,has_structured_data,image_alt_coverage_percent,entity_density,factual_density,external_links,authoritative_links,runs,cited_runs,cited_rate,cited
+benefits of regular exercise,https://en.wikipedia.org/wiki/Benefits_of_physical_activity,95.0,13.73,72.12,40.0,2.44,1993,0,0,1,50.0,1.76,4.72,121,90,3,1,0.333,0
+benefits of regular exercise,https://fuchsiahomecare.co.uk/the-benefits-of-regular-exercise/,98.0,50.63,64.74,65.0,0.0,794,0,1,1,83.33,2.64,6.42,4,0,3,0,0.0,0
+benefits of regular exercise,https://medlineplus.gov/benefitsofexercise.html,98.0,57.58,44.64,65.0,0.0,215,0,1,1,75.0,2.33,0.0,15,13,3,1,0.333,0
+benefits of regular exercise,https://www.healthyuclinics.com/the-benefits-of-regular-exercise/,94.0,34.21,72.74,55.0,7.32,422,0,1,1,90.0,1.18,0.0,17,0,3,1,0.333,0
+benefits of regular exercise,https://www.helpguide.org/wellness/fitness/the-mental-health-benefits-of-exercise,99.0,55.64,51.91,65.0,0.0,2781,0,1,1,92.86,0.9,0.47,39,19,3,0,0.0,0
+benefits of regular exercise,https://www.nhs.uk/live-well/exercise/exercise-health-benefits/,90.0,54.48,54.26,65.0,0.0,652,0,1,1,,1.23,1.69,2,0,3,1,0.333,0
+benefits of regular exercise,https://www.who.int/news-room/fact-sheets/detail/physical-activity,91.0,10.45,45.26,65.0,0.0,813,0,1,1,10.0,1.6,1.85,6,5,3,0,0.0,0
+best way to study for exams,https://oxfordlearning.com/study-tips-for-exams-study-smarter-not-harder/,96.0,51.24,51.13,100.0,0.0,705,1,1,1,63.64,2.7,0.85,2,0,3,1,0.333,0
+best way to study for exams,https://www.nhs.uk/mental-health/children-and-young-adults/help-for-teenagers-young-adults-and-students/tips-on-preparing-for-exams/,75.0,74.87,70.72,65.0,0.0,581,0,1,1,,0.86,1.2,1,0,3,3,1.0,1
+best way to study for exams,https://www.princetonreview.com/college-advice/how-to-study-for-a-test,100.0,59.59,62.82,65.0,2.74,803,0,1,1,100.0,3.11,6.23,15,0,3,2,0.667,1
+best way to study for exams,https://www.superprof.com.gh/blog/tips-and-tricks-to-pass-exams/,99.0,55.21,63.36,65.0,0.0,1695,0,1,1,89.71,1.42,1.95,2,0,3,0,0.0,0
+difference between sql and nosql databases,https://aditya45.medium.com/sql-vs-nosql-a-deep-dive-into-database-architectures-and-tradeoffs-19ae45fb15b9,98.0,34.28,66.41,100.0,0.0,897,1,1,1,83.33,1.56,0.0,30,0,3,0,0.0,0
+difference between sql and nosql databases,https://aerospike.com/blog/sql-vs-nosql/,100.0,17.66,73.96,65.0,0.0,1961,0,1,1,100.0,0.97,0.15,5,0,3,0,0.0,0
+difference between sql and nosql databases,https://www.c-sharpcorner.com/article/difference-between-sql-and-nosql-databases-with-examples,98.0,33.89,77.94,65.0,3.55,754,0,1,1,83.33,2.12,0.0,0,0,3,0,0.0,0
+difference between sql and nosql databases,https://www.geeksforgeeks.org/sql/difference-between-sql-and-nosql/,85.0,39.58,73.28,65.0,1.37,514,0,1,1,100.0,6.23,8.17,0,0,3,1,0.333,0
+difference between sql and nosql databases,https://www.ibm.com/think/topics/sql-vs-nosql,100.0,40.8,67.87,100.0,1.33,1487,1,1,1,100.0,2.56,0.27,10,0,3,2,0.667,1
+difference between sql and nosql databases,https://www.integrate.io/blog/the-sql-vs-nosql-difference/,100.0,38.9,71.48,100.0,0.84,2354,1,1,1,100.0,1.61,0.68,5,0,3,0,0.0,0
+difference between sql and nosql databases,https://www.mongodb.com/resources/basics/databases/nosql-explained/nosql-vs-sql,100.0,32.43,59.43,65.0,0.0,1767,0,1,1,100.0,0.85,0.23,0,0,3,0,0.0,0
+how does a neural network learn,https://learn.microsoft.com/en-us/archive/msdn-magazine/2019/april/artificially-intelligent-how-do-neural-networks-learn,85.0,55.28,62.37,55.0,0.0,2062,1,0,0,100.0,1.55,1.75,5,0,3,0,0.0,0
+how does a neural network learn,https://medium.com/data-science-collective/learn-how-neural-networks-work-68549e0b096f,84.0,64.71,60.9,100.0,0.0,207,1,1,1,88.89,4.35,0.48,8,0,3,0,0.0,0
+how does a neural network learn,https://outcomeschool.com/blog/neural-network,97.0,73.56,65.61,65.0,0.0,2468,0,1,1,66.67,1.66,4.58,9,0,3,0,0.0,0
+how does a neural network learn,https://polytise.com/knowledge/how-neural-networks-learn,75.0,21.37,62.04,65.0,0.0,563,0,1,1,,0.18,0.36,3,0,3,3,1.0,1
+how does a neural network learn,https://towardsdatascience.com/deep-learning-illustrated-part-2-how-does-a-neural-network-learn-481f70c1b474/,90.0,57.22,57.67,100.0,1.9,2731,1,1,1,0.0,1.24,2.71,16,0,3,0,0.0,0
+how does a neural network learn,https://www.ibm.com/think/topics/neural-networks,100.0,30.14,57.42,65.0,4.55,1239,0,1,1,100.0,1.21,0.24,4,0,3,0,0.0,0
+how does a neural network learn,https://www.kdnuggets.com/2020/08/how-neural-networks-learn.html,78.0,59.65,72.3,45.0,0.0,1882,0,1,0,28.57,0.32,0.43,22,0,3,0,0.0,0
+how does search engine optimization work,https://developers.google.com/search/docs/fundamentals/seo-starter-guide,100.0,56.7,49.39,65.0,0.93,3081,0,1,1,100.0,0.97,0.26,15,3,3,3,1.0,1
+how does search engine optimization work,https://digitalmarketinginstitute.com/blog/what-is-seo,83.0,21.68,19.53,65.0,0.0,187,0,1,1,80.0,9.09,3.21,12,0,3,0,0.0,0
+how does search engine optimization work,https://en.wikipedia.org/wiki/Search_engine_optimization,95.0,36.85,72.8,40.0,0.6,2854,0,0,1,46.15,3.08,4.56,206,83,3,1,0.333,0
+how does search engine optimization work,https://webology.io/how-does-seo-work/,98.0,61.54,61.42,65.0,1.67,2693,0,1,1,75.0,1.37,1.15,4,0,3,0,0.0,0
+how does search engine optimization work,https://www.geeksforgeeks.org/blogs/how-does-seo-work/,100.0,47.27,64.76,65.0,1.02,977,0,1,1,100.0,0.51,1.02,0,0,3,3,1.0,1
+how does search engine optimization work,https://www.tasmanic.eu/blog/seo-search-engine-optimization/,99.0,55.91,64.58,100.0,0.0,1343,1,1,1,87.88,2.08,2.01,5,0,3,0,0.0,0
+how does search engine optimization work,https://yoast.com/what-is-seo/,95.0,59.96,42.01,100.0,0.0,2711,1,1,1,50.0,0.92,0.33,8,0,3,2,0.667,1
+how does solar energy work,https://en.wikipedia.org/wiki/Solar_energy,93.0,26.8,64.49,40.0,0.19,5430,0,0,1,27.45,3.41,7.09,318,170,3,0,0.0,0
+how does solar energy work,https://en.wikipedia.org/wiki/Solar_power,94.0,23.3,65.19,40.0,0.17,4219,0,0,1,37.7,3.65,7.75,349,134,3,1,0.333,0
+how does solar energy work,https://palmetto.com/solar/we-break-down-how-solar-energy-works-step-by-step,100.0,40.24,71.56,100.0,0.0,1291,1,1,1,100.0,2.32,0.85,6,4,3,0,0.0,0
+how does solar energy work,https://renewablesassociation.ca/how-solar-works/,73.0,33.91,55.41,10.0,8.57,457,0,0,0,33.33,1.09,0.44,3,0,3,2,0.667,1
+how does solar energy work,https://www.bbc.co.uk/bitesize/articles/zq6bydm,97.0,52.9,64.5,65.0,4.3,1398,0,1,1,70.0,2.58,0.93,0,0,3,0,0.0,0
+how does solar energy work,https://www.eia.gov/energyexplained/solar/photovoltaics-and-electricity.php,65.0,31.44,65.39,45.0,0.32,1148,0,1,0,100.0,2.7,2.35,10,3,3,0,0.0,0
+how does solar energy work,https://www.energy.gov/cmei/systems/how-does-solar-energy-work,99.0,40.74,69.29,65.0,0.0,218,0,1,1,92.31,2.29,0.92,0,0,3,2,0.667,1
+how does vaccination work,https://distance.physiology.med.ufl.edu/about/articles/pharmacology/how-do-vaccines-work-a-simple-guide-to-the-immune-system-and-immunization/,100.0,49.61,20.29,100.0,1.92,718,1,1,1,100.0,1.81,0.56,105,70,3,0,0.0,0
+how does vaccination work,https://immunologyexplained.aai.org/topics/vaccines/how-vaccines-work/,100.0,36.4,65.36,65.0,0.0,426,0,1,1,100.0,0.7,0.0,8,1,3,2,0.667,1
+how does vaccination work,https://vaccineknowledge.ox.ac.uk/how-do-vaccines-work,70.0,59.92,67.97,20.0,0.0,151,0,0,0,100.0,3.97,1.99,4,3,3,0,0.0,0
+how does vaccination work,https://www.cdc.gov/vaccines/basics/explaining-how-vaccines-work.html,80.0,39.51,53.2,45.0,0.0,637,0,1,0,50.0,1.73,0.78,5,2,3,0,0.0,0
+how does vaccination work,https://www.who.int/news-room/feature-stories/detail/how-do-vaccines-work,94.0,39.95,56.83,40.0,0.0,1142,0,0,1,35.71,1.75,0.96,3,2,3,0,0.0,0
+how does vaccination work,https://www.who.int/news-room/questions-and-answers/item/vaccines-and-immunization-what-is-vaccination,91.0,44.04,71.29,65.0,0.0,1985,0,1,1,10.0,0.65,0.15,4,2,3,2,0.667,1
+how much sleep do adults need,https://pmc.ncbi.nlm.nih.gov/articles/PMC4434546/,83.0,26.79,23.07,45.0,0.0,714,0,1,0,78.12,8.4,4.48,41,39,3,0,0.0,0
+how much sleep do adults need,https://www.baptisthealth.com/blog/family-health/how-much-sleep-do-you-need,100.0,62.27,48.81,65.0,0.0,448,0,1,1,100.0,1.34,0.0,7,0,3,0,0.0,0
+how much sleep do adults need,https://www.cdc.gov/sleep/about/index.html,80.0,58.75,58.8,45.0,0.0,270,0,1,0,50.0,4.07,13.7,9,6,3,3,1.0,1
+how much sleep do adults need,https://www.nhs.uk/every-mind-matters/mental-health-issues/sleep/,75.0,75.84,63.59,45.0,3.17,897,0,1,0,0.0,1.0,0.56,4,0,3,1,0.333,0
+how much sleep do adults need,https://www.optum.com/en/care/learn/how-many-hours-of-sleep-do-you-need.html,100.0,73.81,73.92,65.0,3.12,792,0,1,1,100.0,2.4,3.28,6,4,3,0,0.0,0
+how much sleep do adults need,https://www.sleepfoundation.org/how-sleep-works/how-much-sleep-do-we-really-need,99.0,55.77,60.61,65.0,3.73,2767,0,1,1,90.48,6.04,3.47,22,15,3,0,0.0,0
+how to become a software engineer,https://medium.com/@punnyarthabanerjee/how-to-become-a-software-engineer-4d8f2b922b04,95.0,63.13,56.82,100.0,0.0,1293,1,1,1,45.45,0.7,0.15,10,0,3,0,0.0,0
+how to become a software engineer,https://www.edx.org/become/how-to-become-a-software-engineer,90.0,39.76,62.38,65.0,0.0,165,0,1,1,4.55,3.64,2.42,2,1,3,2,0.667,1
+how to become a software engineer,https://www.geeksforgeeks.org/blogs/how-to-become-a-software-engineer/,100.0,50.89,44.9,65.0,1.05,1005,0,1,1,100.0,2.29,1.79,0,0,3,0,0.0,0
+how to become a software engineer,https://www.intuit.com/blog/innovative-thinking/how-to-become-a-software-engineer/,97.0,68.66,66.24,100.0,1.56,1026,1,1,1,66.67,0.97,0.1,6,1,3,3,1.0,1
+how to become a software engineer,https://www.open.edu.au/advice/careers/it-computer-science/software-engineer,97.0,38.9,55.41,65.0,0.0,428,0,1,1,69.23,2.57,0.47,4,0,3,0,0.0,0
+how to become a software engineer,https://www.snhu.edu/about-us/newsroom/stem/how-to-become-a-software-engineer,85.0,40.52,45.15,45.0,0.0,2092,0,1,0,100.0,1.96,0.62,5,3,3,0,0.0,0
+how to become a software engineer,https://www.turingcollege.com/blog/how-to-become-a-software-engineer,100.0,57.63,62.43,65.0,0.0,2002,0,1,1,100.0,1.6,1.1,1,0,3,0,0.0,0
+how to build a website,https://developer.mozilla.org/en-US/docs/Learn_web_development/Getting_started/Your_first_website,75.0,61.74,62.62,45.0,0.0,439,0,1,0,,1.37,0.46,5,0,3,1,0.333,0
+how to build a website,https://medium.com/@khollobaugh/https-medium-com-khollobaugh-six-steps-to-building-your-website-from-scratch-a713288cc6d,94.0,74.36,54.07,100.0,0.0,1604,1,1,1,35.71,1.62,0.75,24,0,3,1,0.333,0
+how to build a website,https://softbenz.com/services/website-design-in-nepal,98.0,33.8,50.58,65.0,0.0,1775,0,1,1,79.61,1.07,0.34,1,0,3,0,0.0,0
+how to build a website,https://www.cira.ca/en/resources/news/domains/build-website-from-scratch/,100.0,66.0,62.61,65.0,0.0,1220,0,1,1,100.0,1.07,0.25,9,0,3,1,0.333,0
+how to build a website,https://www.linkedin.com/pulse/how-design-build-your-website-mark-ellaway,92.0,69.48,37.36,65.0,0.0,1948,0,1,1,19.51,1.23,0.0,2,0,3,0,0.0,0
+how to build a website,https://www.w3schools.com/howto/howto_website.asp,71.0,66.2,49.81,10.0,5.97,2638,0,0,0,13.64,0.84,3.49,42,0,3,0,0.0,0
+how to build a website,https://www.wix.com/blog/how-to-build-website-from-scratch-guide,98.0,51.38,64.31,65.0,0.42,6634,0,1,1,83.67,1.91,0.36,16,0,3,3,1.0,1
+how to get a scholarship abroad,https://brive.com/blog/scholarships/scholarship-to-study-abroad/,70.0,47.74,74.63,45.0,0.0,1579,0,1,0,100.0,0.76,0.38,0,0,3,1,0.333,0
+how to get a scholarship abroad,https://doablink.com/blog/how-to-get-a-scholarship-to-study-abroad,85.0,29.93,58.35,65.0,0.0,511,0,1,1,100.0,1.57,0.59,0,0,3,1,0.333,0
+how to get a scholarship abroad,https://leapscholar.com/blog/how-to-get-a-study-abroad-scholarship/,68.0,59.74,47.9,55.0,10.26,1281,0,1,1,26.32,5.23,11.63,4,0,3,0,0.0,0
+how to get a scholarship abroad,https://www.goabroad.com/articles/scholarships-abroad/how-to-apply-for-study-abroad-scholarships-without-wasting-your-time,100.0,50.8,60.95,65.0,0.0,1764,0,1,1,100.0,1.64,0.11,9,0,3,0,0.0,0
+how to get a scholarship abroad,https://www.scholarships.com/financial-aid/college-scholarships/scholarships-by-type/study-abroad-scholarships,82.0,30.74,58.44,80.0,0.72,2132,1,1,0,66.67,4.6,0.94,5,4,3,0,0.0,0
+how to get a scholarship abroad,https://www.y-axis.com/scholarship/how-to-get-a-study-abroad-scholarship/,97.0,10.68,73.01,65.0,0.0,2451,0,1,1,66.67,2.77,1.63,2,0,3,3,1.0,1
+how to learn english fluently,https://keithspeakingacademy.com/10-simple-steps-to-becoming-fluent-in-english/,99.0,75.24,60.32,100.0,1.71,1176,1,1,1,88.89,1.36,0.26,8,1,3,2,0.667,1
+how to learn english fluently,https://learnenglish.britishcouncil.org/level/improve-your-english-level/how-improve-your-english-speaking,85.0,71.18,65.7,45.0,0.0,1162,0,1,0,100.0,2.07,0.0,3,0,3,1,0.333,0
+how to learn english fluently,https://oxfordlanguageclub.com/page/blog/how-to-be-fluent-in-english-in-5-steps,79.0,72.87,76.6,45.0,0.0,479,0,1,0,38.1,1.04,1.25,1,0,3,1,0.333,0
+how to learn english fluently,https://tofluency.com/how-to-learn-english/,94.0,75.96,60.23,55.0,5.88,1700,0,1,1,90.32,0.82,0.41,11,1,3,0,0.0,0
+how to learn english fluently,https://www.bbc.co.uk/learningenglish/hard_course,90.0,26.62,61.48,65.0,0.69,519,0,1,1,0.0,6.74,3.08,11,0,3,0,0.0,0
+how to learn english fluently,https://www.ef.com/wwen/blog/language/how-to-learn-english-faster/,75.0,67.04,56.87,25.0,41.03,937,0,1,0,100.0,2.13,0.21,1,0,3,1,0.333,0
+how to learn english fluently,https://www.englishpath.com/blog/13-ways-to-learn-english-fast-and-effectively/,92.0,55.72,63.17,65.0,0.0,1611,0,1,1,16.67,1.12,0.25,0,0,3,2,0.667,1
+how to learn english fluently,https://www.krisamerikos.com/blog/how-to-speak-fluent-english-in-30-days,76.0,57.36,61.12,45.0,0.0,2145,0,1,0,9.3,1.17,0.93,43,0,3,1,0.333,0
+how to learn python programming,https://mimo.org/,81.0,62.76,45.89,65.0,0.0,3575,0,1,1,65.0,0.74,0.42,8,0,3,0,0.0,0
+how to learn python programming,https://tonybaloney.github.io/posts/learning-python.html,85.0,70.8,71.16,20.0,0.0,1487,0,0,0,100.0,1.08,0.94,14,0,3,3,1.0,1
+how to learn python programming,https://www.boot.dev/courses/learn-python-beginners,100.0,56.93,78.03,65.0,0.0,940,0,1,1,100.0,3.51,1.49,6,0,3,0,0.0,0
+how to learn python programming,https://www.learnpython.org/,60.0,35.84,61.63,45.0,2.17,170,0,1,0,0.0,5.88,0.59,22,0,3,0,0.0,0
+how to learn python programming,https://www.programiz.com/python-programming,95.0,65.09,78.5,55.0,7.61,512,0,1,1,100.0,2.15,1.95,9,0,3,1,0.333,0
+how to learn python programming,https://www.python.org/about/gettingstarted/,85.0,42.11,64.87,65.0,0.0,452,0,1,1,100.0,3.54,0.0,20,0,3,1,0.333,0
+how to learn python programming,https://www.w3schools.com/python/,73.0,64.51,63.85,10.0,13.89,244,0,0,0,29.63,4.51,0.0,45,0,3,0,0.0,0
+how to prepare for a job interview,https://grow.google/grow-your-career/articles/interview-tips/?srsltid=AY6E961xk06_CuRl1-76fQIPrZ279dk3iL3OnSZydbvxG4qXHBot2xJX,70.0,53.13,34.32,45.0,26.25,260,0,1,1,100.0,3.85,0.0,3,0,3,0,0.0,0
+how to prepare for a job interview,https://learnenglish.britishcouncil.org/free-resources/business/business/magazine/job-interviews,85.0,58.67,76.09,45.0,0.0,932,0,1,0,100.0,0.75,0.0,3,0,3,2,0.667,1
+how to prepare for a job interview,https://online.ou.edu/hub/how-to-prepare-for-a-job-interview/,100.0,33.2,69.88,100.0,1.09,779,1,1,1,100.0,0.39,0.0,0,0,3,2,0.667,1
+how to prepare for a job interview,https://www.dol.gov/general/jobs/interview-tips,70.0,49.09,48.05,45.0,0.0,270,0,1,0,100.0,1.11,0.0,8,8,3,1,0.333,0
+how to prepare for a job interview,https://www.prospects.ac.uk/careers-advice/interview-tips/how-to-prepare-for-an-interview/,92.0,57.78,74.7,65.0,2.35,826,0,1,1,25.0,0.24,0.0,0,0,3,3,1.0,1
+how to prepare for a job interview,https://www.ucas.com/careers-advice/how-to-prepare-for-a-job-interview,75.0,55.29,59.68,65.0,0.54,1520,0,1,1,,0.66,0.07,11,0,3,0,0.0,0
+how to prepare for a job interview,https://www.unsw.edu.au/study/your-future/how-to-prepare-for-a-job-interview,83.0,58.78,73.19,45.0,0.0,1822,0,1,0,75.0,0.71,0.0,11,1,3,3,1.0,1
+how to reduce stress,https://my.clevelandclinic.org/health/diseases/11874-stress,95.0,50.63,51.75,55.0,9.24,898,0,1,1,100.0,1.45,0.89,22,0,3,0,0.0,0
+how to reduce stress,https://pmc.ncbi.nlm.nih.gov/articles/PMC7349817/,83.0,34.17,34.24,45.0,0.0,7336,0,1,0,82.05,1.99,2.71,145,86,3,0,0.0,0
+how to reduce stress,https://www.cdc.gov/mental-health/living-with/index.html,81.0,60.7,47.47,45.0,0.0,216,0,1,0,62.5,0.93,0.93,16,12,3,1,0.333,0
+how to reduce stress,https://www.nhs.uk/mental-health/feelings-symptoms-behaviours/feelings-and-symptoms/stress/,90.0,60.8,67.75,65.0,0.0,581,0,1,1,,1.38,2.24,4,0,3,2,0.667,1
+how to reduce stress,https://www.nhs.uk/mental-health/self-help/guides-tools-and-activities/tips-to-reduce-stress/,75.0,70.72,69.1,65.0,0.0,611,0,1,1,,0.49,0.98,0,0,3,2,0.667,1
+how to save money,https://americasaves.org/resource-center/insights/54-ways-to-save-money/,77.0,65.76,59.6,45.0,0.0,3978,0,1,0,16.67,2.58,2.84,4,0,3,2,0.667,1
+how to save money,https://bettermoneyhabits.bankofamerica.com/en/saving-budgeting/ways-to-save-money,90.0,60.18,72.21,55.0,10.11,1399,0,1,1,53.33,2.0,0.93,16,0,3,1,0.333,0
+how to save money,https://moneysmart.gov.au/saving/simple-ways-to-save-money,90.0,71.88,72.0,65.0,0.0,1066,0,1,1,,1.69,1.13,2,2,3,0,0.0,0
+how to save money,https://www.intuit.com/blog/innovative-thinking/financial-tips/start-saving-money/,97.0,65.39,67.79,100.0,1.1,2029,1,1,1,66.67,1.82,1.87,14,8,3,0,0.0,0
+how to save money,https://www.mabs.ie/en/blog/7-tips-to-save-money-reduce-costs/,85.0,55.46,63.38,45.0,0.0,755,0,1,0,100.0,1.59,2.38,4,0,3,1,0.333,0
+how to save money,https://www.mymoney.gov/saveandinvest,85.0,57.76,72.01,45.0,0.0,364,0,1,0,100.0,2.47,0.0,0,0,3,0,0.0,0
+how to start a small business,https://business.gov.au/guide/starting?section=Beforeyoustart,90.0,62.92,50.78,65.0,0.29,1994,0,1,1,0.0,0.85,0.4,2,2,3,2,0.667,1
+how to start a small business,https://www.adp.com/resources/articles-and-insights/articles/h/how-to-start-a-small-business-a-step-by-step-guide,81.0,50.23,57.38,45.0,0.0,2455,0,1,0,60.0,0.9,0.2,8,5,3,3,1.0,1
+how to start a small business,https://www.investopedia.com/articles/pf/08/make-money-in-business.asp,74.0,-24.21,66.62,45.0,40.0,159,0,1,1,93.75,2.52,1.26,0,0,3,0,0.0,0
+how to start a small business,https://www.kumarijob.com/blog/career-tips/small-business-ideas-in-nepal,85.0,56.49,42.39,65.0,1.11,3974,0,1,1,100.0,1.31,0.28,4,0,3,0,0.0,0
+how to start a small business,https://www.riipen.com/blog/5-tips-for-starting-a-small-business-on-a-low-budget,70.0,50.83,71.83,35.0,5.66,1167,0,1,0,2.7,1.97,0.6,37,1,3,2,0.667,1
+how to start a small business,https://www.salesforce.com/small-business/how-to-start-a-small-business/,89.0,47.24,77.25,55.0,5.56,2492,0,1,1,35.29,1.48,0.6,34,15,3,0,0.0,0
+how to start a small business,https://www.usa.gov/start-business,96.0,53.12,58.34,65.0,0.0,217,0,1,1,57.14,3.23,1.38,13,11,3,1,0.333,0
+how to start freelancing,https://gosuperscript.com/news-and-resources/beginners-guide-to-freelancing/,98.0,60.22,51.75,65.0,1.97,2488,0,1,1,75.0,0.68,0.2,9,0,3,0,0.0,0
+how to start freelancing,https://medium.com/@abraham_2250/what-is-freelance-9-steps-to-successful-freelancing-for-beginners-7bfd27a6dc1f,83.0,68.59,63.13,100.0,0.0,221,1,1,1,83.33,0.45,0.0,9,0,3,1,0.333,0
+how to start freelancing,https://ruul.io/blog/how-to-become-a-freelancer,97.0,62.04,64.84,65.0,0.0,2248,0,1,1,66.67,1.65,0.93,2,0,3,3,1.0,1
+how to start freelancing,https://solowork.co/story/the-right-way-to-start-freelancing,79.0,62.03,72.62,20.0,1.82,2387,0,0,0,40.0,0.67,0.67,19,0,3,0,0.0,0
+how to start freelancing,https://www.bokio.co.uk/blog/what-to-expect-your-first-year-freelancing/,100.0,71.14,77.49,65.0,0.0,659,0,1,1,100.0,0.91,0.76,0,0,3,1,0.333,0
+how to start freelancing,https://www.investopedia.com/terms/f/freelancer.asp,54.0,6.82,40.34,45.0,50.0,134,0,1,1,93.75,2.24,2.24,0,0,3,0,0.0,0
+how to start freelancing,https://www.wix.com/blog/what-is-freelancing,98.0,54.59,64.96,65.0,0.71,3391,0,1,1,76.47,1.0,0.65,17,5,3,1,0.333,0
+how to write a good resume,https://www.careerservices.txst.edu/students-alumni/resources-services/career-guides/resume-guide.html,75.0,49.74,57.35,10.0,13.33,730,0,0,0,50.0,2.05,0.68,6,5,3,3,1.0,1
+how to write a good resume,https://www.dgs.ca.gov/OHR/Careers/4How-to-Write-a-Great-Resume,70.0,50.7,70.58,20.0,0.0,238,0,0,0,100.0,0.42,1.68,0,0,3,1,0.333,0
+how to write a good resume,https://www.jobbank.gc.ca/findajob/resources/write-good-resume,85.0,58.97,66.42,20.0,0.0,857,0,0,0,100.0,0.82,0.47,3,0,3,1,0.333,0
+how to write a good resume,https://www.snhu.edu/about-us/newsroom/career/how-to-write-an-effective-resume,85.0,51.47,60.32,45.0,0.0,1617,0,1,0,100.0,1.73,1.18,21,2,3,1,0.333,0
+what causes climate change,https://en.wikipedia.org/wiki/Causes_of_climate_change,93.0,28.03,61.08,40.0,0.39,2803,0,0,1,29.03,2.05,7.35,340,134,3,0,0.0,0
+what causes climate change,https://science.nasa.gov/climate-change/causes/,98.0,48.75,45.63,65.0,0.0,783,0,1,1,84.78,4.85,5.36,105,101,3,0,0.0,0
+what causes climate change,https://www.bbc.co.uk/bitesize/guides/zx234j6/revision/2,100.0,43.73,68.62,65.0,0.0,393,0,1,1,100.0,2.54,0.0,5,0,3,1,0.333,0
+what causes climate change,https://www.cfr.org/education/learn/resource-collections/understanding-causes-climate-change,100.0,42.41,48.38,65.0,0.0,178,0,1,1,100.0,2.25,1.12,0,0,3,1,0.333,0
+what causes climate change,https://www.epa.gov/climatechange-science/causes-climate-change,70.0,62.29,52.56,45.0,0.0,889,0,1,0,100.0,6.52,7.09,12,9,3,0,0.0,0
+what causes climate change,https://www.greenpeace.org.uk/challenges/climate-change/what-causes-climate-change/,100.0,45.74,63.4,65.0,0.0,542,0,1,1,100.0,2.03,0.18,9,3,3,0,0.0,0
+what causes climate change,https://www.greenpeace.org/mena/en/what-causes-climate-change/,99.0,46.75,52.56,100.0,0.0,448,1,1,1,88.89,1.79,0.22,23,3,3,0,0.0,0
+what causes climate change,https://www.un.org/en/climatechange/science/causes-effects-climate-change,85.0,47.64,41.78,80.0,0.88,1305,1,1,0,100.0,1.23,1.0,3,1,3,0,0.0,0
+what is a bachelor of engineering,https://en.wikipedia.org/wiki/Bachelor_of_Engineering,95.0,19.28,66.45,40.0,1.2,682,0,0,1,50.0,6.89,1.91,54,31,3,3,1.0,1
+what is a bachelor of engineering,https://erau.edu/degrees/bachelor/engineering,100.0,10.04,63.96,65.0,0.0,629,0,1,1,100.0,2.86,0.48,6,2,3,0,0.0,0
+what is a bachelor of engineering,https://www.allengineeringschools.com/engineering-careers/article/bachelor-degree-engineering/,85.0,19.04,77.68,65.0,0.0,387,0,1,1,100.0,0.52,0.0,0,0,3,2,0.667,1
+what is a bachelor of engineering,https://www.geeksforgeeks.org/computer-networks/difference-between-b-e-and-b-s-in-engineering/,70.0,59.14,65.53,65.0,1.28,750,0,1,1,100.0,8.93,10.53,1,0,3,2,0.667,1
+what is a bachelor of engineering,https://www.unsw.edu.au/study/undergraduate/bachelor-of-engineering-honours,77.0,26.3,60.99,45.0,0.26,3506,0,1,0,16.67,3.37,2.45,28,22,3,0,0.0,0
+what is a balanced diet,https://www.arthritis-uk.org/information-and-support/living-with-arthritis/health-and-wellbeing/eating-well-with-arthritis/what-is-a-balanced-diet/,75.0,62.67,60.17,65.0,1.52,952,0,1,1,50.0,1.16,0.42,2,0,3,0,0.0,0
+what is a balanced diet,https://www.healthdirect.gov.au/healthy-living/food-and-nutrition/balanced-diet,100.0,64.74,46.37,65.0,0.0,716,0,1,1,100.0,3.21,2.93,51,15,3,0,0.0,0
+what is a balanced diet,https://www.healthline.com/health/balanced-diet,93.0,50.24,46.47,65.0,0.0,1336,0,1,1,33.33,0.75,0.52,17,9,3,0,0.0,0
+what is a balanced diet,https://www.medicalnewstoday.com/articles/324093,93.0,47.57,72.38,65.0,0.0,807,0,1,1,33.33,0.99,0.5,19,11,3,0,0.0,0
+what is a balanced diet,https://www.nhs.uk/live-well/eat-well/how-to-eat-a-balanced-diet/eating-a-balanced-diet/,90.0,65.68,60.34,65.0,0.0,1104,0,1,1,,1.81,2.08,0,0,3,0,0.0,0
+what is a balanced diet,https://www.spirehealthcare.com/health-hub/specialties/lifestyle-management/what-is-a-healthy-balanced-diet,80.0,50.3,7.5,40.0,1.96,1209,0,0,1,100.0,2.48,0.5,3,0,3,0,0.0,0
+what is a balanced diet,https://www.wcrf.org/about-us/news-and-blogs/what-is-a-balanced-diet/,85.0,45.62,74.13,80.0,0.0,571,1,1,0,100.0,2.8,0.35,9,6,3,0,0.0,0
+what is a balanced diet,https://www.who.int/news-room/fact-sheets/detail/healthy-diet,91.0,25.98,58.59,65.0,0.0,1171,0,1,1,10.0,2.31,2.48,4,3,3,0,0.0,0
+what is cloud computing,https://azure.microsoft.com/en-us/resources/cloud-computing-dictionary/what-is-cloud-computing,79.0,33.78,66.68,55.0,7.69,1918,0,1,1,92.86,1.09,0.73,39,0,3,0,0.0,0
+what is cloud computing,https://www.datacamp.com/blog/cloud-service-models?utm_aid=186331388389&utm_loc=9219045-&utm_mtd=-c&utm_kw=,98.0,36.9,59.94,65.0,0.0,1954,0,1,1,77.27,1.48,0.41,10,0,3,0,0.0,0
+what is cloud computing,https://www.nutanix.com/info/cloud-computing,90.0,28.97,70.41,65.0,0.0,1800,0,1,1,0.0,2.5,2.61,3,0,3,2,0.667,1
+what is cloud computing,https://www.pewresearch.org/internet/2008/09/12/use-of-cloud-computing-applications-and-services/,99.0,40.01,51.33,65.0,3.75,1987,0,1,1,88.89,1.41,1.56,6,1,3,2,0.667,1
+what is cybersecurity,https://ischoolonline.berkeley.edu/cybersecurity/what-is-cybersecurity/,90.0,13.35,73.69,45.0,16.28,1102,0,1,1,100.0,1.27,0.09,1,1,3,0,0.0,0
+what is cybersecurity,https://kc7cyber.com/blog/kc7-a-fun-and-hands-on-approach-to-cybersecurity-learning,92.0,46.52,47.81,100.0,0.0,768,1,1,1,20.0,1.56,0.52,0,0,3,0,0.0,0
+what is cybersecurity,https://reliaquest.com/,94.0,18.76,26.28,55.0,6.31,427,0,1,1,90.2,5.85,4.68,0,0,3,0,0.0,0
+what is cybersecurity,https://www.cisco.com/site/us/en/learn/topics/security/what-is-cybersecurity.html,85.0,13.3,65.69,55.0,7.02,1040,0,1,1,0.0,1.73,0.19,12,0,3,3,1.0,1
+what is cybersecurity,https://www.geeksforgeeks.org/cybersecurity/what-is-cyber-security/,100.0,5.37,66.72,65.0,1.25,768,0,1,1,100.0,6.25,4.56,0,0,3,3,1.0,1
+what is cybersecurity,https://www.ibm.com/think/topics/cybersecurity,90.0,16.95,59.21,100.0,2.54,2424,1,1,1,,2.52,2.56,13,2,3,1,0.333,0
+what is cybersecurity,https://www.pantherun.com/cybersecurity-2026-why-protecting-data-in-real-time-will-decide-who-survives/?utm_term=,85.0,27.33,49.31,65.0,9.09,733,1,0,1,0.0,1.36,0.55,3,0,3,0,0.0,0
+what is data engineering,https://blog.pragmaticengineer.com/what-is-data-engineering/,97.0,51.35,58.63,65.0,3.12,3227,0,1,1,66.67,2.08,0.46,58,1,3,0,0.0,0
+what is data engineering,https://datavidhya.com/blog/what-is-data-engineering/,94.0,59.18,48.61,100.0,0.0,1867,1,1,1,37.5,2.04,1.34,4,0,3,0,0.0,0
+what is data engineering,https://en.wikipedia.org/wiki/Data_engineering,95.0,11.13,60.81,40.0,0.44,910,0,0,1,46.15,3.3,5.6,50,18,3,0,0.0,0
+what is data engineering,https://exadel.com/glossary/data-engineering,85.0,23.87,36.9,65.0,0.0,1644,0,1,1,100.0,2.43,0.12,1,0,3,0,0.0,0
+what is data engineering,https://medium.com/@TheWuraolah/introduction-to-data-engineering-a-complete-beginners-guide-0b955f5eb50c,96.0,49.75,44.06,100.0,0.0,5078,1,1,1,55.56,1.38,1.0,37,1,3,0,0.0,0
+what is data engineering,https://www.geeksforgeeks.org/data-engineering/what-is-data-engineering/,100.0,19.59,54.24,65.0,1.49,610,0,1,1,100.0,9.02,5.25,0,0,3,0,0.0,0
+what is data engineering,https://www.ibm.com/think/topics/data-engineering,90.0,27.94,68.79,100.0,4.55,1487,1,1,1,,1.75,0.0,4,0,3,0,0.0,0
+what is data engineering,https://www.snowflake.com/en/data-engineering/,82.0,9.94,57.48,45.0,0.0,3459,0,1,0,71.43,1.1,0.4,17,0,3,0,0.0,0
+what is machine learning,https://developers.google.com/machine-learning/intro-to-ml/what-is-ml,100.0,32.13,67.38,40.0,0.0,1032,0,0,1,100.0,1.26,0.87,8,0,3,1,0.333,0
+what is machine learning,https://hai.stanford.edu/ai-definitions/what-is-machine-learning,75.0,23.78,54.33,45.0,0.0,396,0,1,0,0.0,2.53,0.0,15,3,3,2,0.667,1
+what is machine learning,https://www.datacamp.com/blog/what-is-machine-learning?utm_aid=152984014014&utm_loc=9219045-&utm_mtd=-c&utm_kw=,98.0,30.92,73.39,65.0,0.0,3934,0,1,1,76.47,1.7,0.25,11,1,3,1,0.333,0
+what is machine learning,https://www.geeksforgeeks.org/machine-learning/introduction-machine-learning/,100.0,31.98,71.95,65.0,0.98,242,0,1,1,100.0,2.89,0.0,0,0,3,2,0.667,1
+what is machine learning,https://www.ibm.com/think/topics/machine-learning,100.0,20.81,55.17,65.0,4.26,3271,0,1,1,100.0,1.27,0.98,15,2,3,0,0.0,0
+what is project management,https://en.wikipedia.org/wiki/Project_management,93.0,24.29,70.45,40.0,0.13,4776,0,0,1,30.77,1.5,2.07,166,94,3,0,0.0,0
+what is project management,https://projectmanagement.ie/blog/what-is-project-management/,100.0,26.99,76.61,100.0,4.67,2983,1,1,1,95.54,1.29,0.34,28,0,3,0,0.0,0
+what is project management,https://www.apm.org.uk/resources/what-is-project-management/,77.0,33.4,72.41,45.0,0.0,713,0,1,0,23.08,1.26,0.56,1,0,3,0,0.0,0
+what is project management,https://www.atlassian.com/work-management/project-management,100.0,41.89,64.77,100.0,0.0,2862,1,1,1,100.0,0.91,0.07,3,0,3,0,0.0,0
+what is project management,https://www.geeksforgeeks.org/business-studies/project-management-fundamentals/,100.0,7.69,69.49,65.0,0.95,386,0,1,1,100.0,0.0,0.0,0,0,3,0,0.0,0
+what is project management,https://www.snhu.edu/about-us/newsroom/business/what-is-project-management,85.0,32.46,69.4,45.0,0.0,1441,0,1,0,100.0,2.64,1.32,3,3,3,0,0.0,0
+what is renewable energy,https://climate.selectra.com/en/environment/renewable-energy,99.0,35.04,64.06,65.0,0.0,1024,0,1,1,90.91,3.32,2.73,6,0,3,2,0.667,1
+what is renewable energy,https://en.wikipedia.org/wiki/Renewable_energy,92.0,21.43,75.7,40.0,0.12,7972,0,0,1,24.72,2.24,7.94,734,294,3,1,0.333,0
+what is renewable energy,https://www.eia.gov/energyexplained/renewable-sources/,65.0,28.92,60.96,45.0,0.33,481,0,1,0,100.0,3.74,2.91,8,1,3,1,0.333,0
+what is renewable energy,https://www.enel.com/learning-hub/renewables,94.0,23.92,62.42,65.0,0.0,286,0,1,1,40.0,2.8,2.8,0,0,3,0,0.0,0
+what is renewable energy,https://www.ibm.com/think/topics/renewable-energy,90.0,26.06,52.68,80.0,25.4,1240,1,1,1,100.0,2.02,1.94,3,0,3,0,0.0,0
+what is renewable energy,https://www.un.org/en/climatechange/what-is-renewable-energy,82.0,23.38,63.61,80.0,0.0,909,1,1,0,70.0,0.77,0.33,19,1,3,1,0.333,0
+what is rest api,https://blog.postman.com/rest-api-examples/,99.0,44.52,71.34,100.0,0.0,1678,1,1,1,88.0,2.86,1.55,21,0,3,0,0.0,0
+what is rest api,https://cloud.google.com/discover/what-is-rest-api,76.0,43.04,79.19,45.0,0.0,1262,0,1,0,9.43,0.95,1.27,46,0,3,0,0.0,0
+what is rest api,https://toolsqa.com/rest-assured/what-is-rest-api/,100.0,53.47,79.15,100.0,2.96,652,1,1,1,100.0,1.69,0.0,8,1,3,0,0.0,0
+what is rest api,https://www.geeksforgeeks.org/node-js/rest-api-introduction/,85.0,24.4,73.5,65.0,0.85,207,0,1,1,100.0,2.42,2.42,0,0,3,0,0.0,0
+what is rest api,https://www.ibm.com/think/topics/rest-apis,100.0,32.26,75.01,65.0,4.65,1166,0,1,1,100.0,2.49,0.17,11,0,3,0,0.0,0
+what is rest api,https://www.redhat.com/en/topics/api/what-is-a-rest-api,100.0,37.71,35.32,65.0,1.57,750,0,1,1,100.0,3.07,0.4,32,0,3,0,0.0,0
+what is rest api,https://www.twilio.com/docs/glossary/what-is-a-rest-api,85.0,40.19,81.75,55.0,6.25,317,0,1,1,,1.89,0.63,14,4,3,0,0.0,0
+what skills do employers want,https://oecdskillsandwork.wordpress.com/2016/03/23/what-skills-do-employers-want/,92.0,32.75,61.18,65.0,4.08,766,0,1,1,25.0,1.17,0.39,21,0,3,2,0.667,1
+what skills do employers want,https://pitman-training.com/advice-hub/careers-advice/top-10-skills-employers-look-for-key-skills-for-your-cv/,100.0,49.96,57.64,65.0,0.0,1256,0,1,1,100.0,1.67,0.0,0,0,3,0,0.0,0
+what skills do employers want,https://www.bbc.com/news/articles/cn9n9n5p9eqo,80.0,54.84,54.5,65.0,0.0,1242,0,1,1,50.0,2.98,0.4,2,1,3,3,1.0,1
+what skills do employers want,https://www.mtcfutureready.org.au/blog/5-skills-that-employers-look-for/,65.0,57.78,55.15,100.0,0.0,873,1,1,1,100.0,1.95,1.15,3,0,3,0,0.0,0
+what skills do employers want,https://www.prospects.ac.uk/careers-advice/applying-for-jobs/what-skills-do-employers-want/,92.0,48.22,58.54,65.0,4.35,849,0,1,1,20.0,0.71,0.47,1,0,3,1,0.333,0
+what skills do employers want,https://www.youthemployment.org.uk/what-do-employers-want-finding-your-skills-and-matching-them-to-jobs/,91.0,63.37,64.72,75.0,0.0,1129,1,0,1,12.5,1.95,1.06,11,4,3,0,0.0,0

@@ -119,3 +119,34 @@ if __name__ == "__main__":
 
     print("\nSemantic relevance score:")
     print(semantic_relevance_score(sample_page, sample_query))
+
+
+# ---------- 3. Entity coverage (spaCy named-entity recognition) ----------
+
+_spacy_nlp = None
+NUMERIC_ENTITY_LABELS = {"CARDINAL", "ORDINAL", "QUANTITY", "PERCENT", "MONEY", "TIME"}
+
+
+def get_spacy():
+    """Loads spaCy once. Install with:  pip install spacy  and  python -m spacy download en_core_web_sm"""
+    global _spacy_nlp
+    if _spacy_nlp is None:
+        import spacy
+        _spacy_nlp = spacy.load("en_core_web_sm", disable=["parser", "lemmatizer"])
+    return _spacy_nlp
+
+
+def entity_density(text: str, max_chars: int = 20000) -> float:
+    """
+    Entity coverage: distinct named entities (people, organisations, places, products,
+    events, dates...) per 100 words. Numeric entities are excluded because factual
+    density already measures numbers.
+    """
+    text = text[:max_chars]
+    words = len(text.split())
+    if words < 20:
+        return 0.0
+    doc = get_spacy()(text)
+    entities = {(e.text.lower().strip(), e.label_) for e in doc.ents
+                if e.label_ not in NUMERIC_ENTITY_LABELS and e.text.strip()}
+    return round(len(entities) / words * 100, 2)

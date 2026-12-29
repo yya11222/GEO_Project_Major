@@ -10,8 +10,10 @@ export const C = {
   success: "#16A36A",
   warning: "#E9A23B",
   error: "#E15B64",
-  // One colour per scoring dimension, in SIGNALS order (structure, readability, semantic relevance, credibility)
-  dims: ["#16B8A6", "#3B4F8A", "#8B7CF6", "#94A3B8"],
+  // One colour per scoring dimension, in SIGNALS order:
+  // structure, semantic relevance, factual density, entity coverage,
+  // citation quality, credibility, readability
+  dims: ["#16B8A6", "#8B7CF6", "#F4B860", "#3B82F6", "#16A36A", "#64748B", "#E8739B"],
   // Series for comparing several websites
-  series: ["#16B8A6", "#8B7CF6", "#F4B860", "#3B4F8A", "#94A3B8"],
+  series: ["#16B8A6", "#8B7CF6", "#F4B860", "#3B82F6", "#E8739B", "#16A36A"],
 };

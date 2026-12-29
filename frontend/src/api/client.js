@@ -41,14 +41,57 @@ async function request(path, { method = "GET", body, timeout = 180000 } = {}) {
 /** GET /health */
 export const getHealth = () => request("/health", { timeout: 5000 });
 
-/** POST /analyze — implemented in backend/api.py */
-export const analyzeUrl = ({ url, keyword = "", withRecommendations = true }) =>
-  request("/analyze", { method: "POST", body: { url, keyword, with_recommendations: withRecommendations } });
+/** POST /analyze — full GEO analysis (score + citation prediction + competitors + recommendations). */
+export const analyzeUrl = ({ url, keyword = "", withRecommendations = true, withCompetitors = true, save = true }) =>
+  request("/analyze", {
+    method: "POST",
+    body: {
+      url,
+      keyword,
+      with_recommendations: withRecommendations,
+      with_competitors: withCompetitors,
+      save,
+    },
+  });
+
+/** POST /competitors/discover — real top-ranking pages for a topic. */
+export const discoverCompetitors = ({ keyword, url = "", limit = 5 }) =>
+  request("/competitors/discover", {
+    method: "POST",
+    body: { keyword, url, limit },
+    timeout: 30000,
+  });
+
+/** POST /compare — analyze several competitor pages against one shared topic. */
+export const comparePages = ({ urls, keyword = "" }) =>
+  request("/compare", { method: "POST", body: { urls, keyword }, timeout: 240000 });
 
 /**
- * POST /predict — NOT in the backend yet (XGBoost step).
- * Expected response: { probability: 0..1, model_version?: string,
- *   feature_importance?: [{ feature: string, contribution: number }] }
+ * POST /predict — XGBoost citation probability.
+ * Sends the feature vector captured with the analysis when available, so the page
+ * does not have to be fetched again; older reports fall back to url + target_query.
+ * Response: { probability: 0..1, model_version?: string, feature_importance?: [{ key, feature, contribution }],
+ *             training_rows?, metrics? }
  */
 export const predictCitation = (analysis) =>
-  request("/predict", { method: "POST", body: { url: analysis.url, target_query: analysis.target_query } });
+  request("/predict", {
+    method: "POST",
+    body: {
+      url: analysis.url,
+      target_query: analysis.target_query || "",
+      features: analysis.model_features || undefined,
+    },
+  });
+
+/** GET /analyses — saved analysis reports (history), newest first. */
+export const listAnalyses = (limit = 50) =>
+  request(`/analyses?include_result=true&limit=${limit}`, { timeout: 15000 });
+
+/** GET /analyses/{id} */
+export const getAnalysis = (id) => request(`/analyses/${id}`, { timeout: 15000 });
+
+/** DELETE /analyses/{id} */
+export const deleteAnalysis = (id) => request(`/analyses/${id}`, { method: "DELETE", timeout: 15000 });
+
+/** DELETE /analyses — clears the saved history on the server. */
+export const clearAnalyses = () => request("/analyses", { method: "DELETE", timeout: 15000 });
