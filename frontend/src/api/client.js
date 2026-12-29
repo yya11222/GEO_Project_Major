@@ -41,9 +41,30 @@ async function request(path, { method = "GET", body, timeout = 180000 } = {}) {
 /** GET /health */
 export const getHealth = () => request("/health", { timeout: 5000 });
 
-/** POST /analyze — full GEO analysis, saved to the database when one is configured. */
-export const analyzeUrl = ({ url, keyword = "", withRecommendations = true }) =>
-  request("/analyze", { method: "POST", body: { url, keyword, with_recommendations: withRecommendations } });
+/** POST /analyze — full GEO analysis (score + citation prediction + competitors + recommendations). */
+export const analyzeUrl = ({ url, keyword = "", withRecommendations = true, withCompetitors = true, save = true }) =>
+  request("/analyze", {
+    method: "POST",
+    body: {
+      url,
+      keyword,
+      with_recommendations: withRecommendations,
+      with_competitors: withCompetitors,
+      save,
+    },
+  });
+
+/** POST /competitors/discover — real top-ranking pages for a topic. */
+export const discoverCompetitors = ({ keyword, url = "", limit = 5 }) =>
+  request("/competitors/discover", {
+    method: "POST",
+    body: { keyword, url, limit },
+    timeout: 30000,
+  });
+
+/** POST /compare — analyze several competitor pages against one shared topic. */
+export const comparePages = ({ urls, keyword = "" }) =>
+  request("/compare", { method: "POST", body: { urls, keyword }, timeout: 240000 });
 
 /**
  * POST /predict — XGBoost citation probability.

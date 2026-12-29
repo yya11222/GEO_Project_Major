@@ -1,6 +1,6 @@
 {
   "model_version": "xgboost-20261229-192rows",
-  "trained_at": "2026-12-29T07:22:22.378411+00:00",
+  "trained_at": "2026-12-29T12:17:00.404710+00:00",
   "rows": 192,
   "queries": 30,
   "unique_urls": 192,

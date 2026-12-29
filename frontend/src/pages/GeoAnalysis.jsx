@@ -10,7 +10,18 @@ import { buildObservations, buildSummary, looksNonEnglish, totalPoints, weightOf
 import { Callout, Card, EmptyState, ErrorState, LoadingReport, PageHeader, Pill, ScorePill } from "../components/ui";
 import ScoreRing from "../components/ScoreRing";
 import UrlForm from "../components/UrlForm";
+import CompetitorPanel from "../components/CompetitorPanel";
+import { CitationPanel } from "./Citation";
+import { RecommendationsPanel } from "./Recommendations";
 import { ContributionBar, RadarProfile, TermsChart } from "../components/Charts";
+
+const REPORT_NAV = [
+  { id: "score", label: "GEO score" },
+  { id: "areas", label: "Scoring areas" },
+  { id: "citation", label: "Citation probability" },
+  { id: "competitors", label: "Competitors" },
+  { id: "recommendations", label: "Recommendations" },
+];
 
 /** Measured evidence behind each signal. Thresholds are presentation heuristics only. */
 function evidence(key, d) {
@@ -58,7 +69,7 @@ function evidence(key, d) {
 export default function GeoAnalysis() {
   const { current, status, error, lastRequest, analyze } = useAnalysis();
   const toast = useToast();
-  const header = (actions) => <PageHeader title="GEO Analysis" description="The full breakdown of how this page scores, and why." actions={actions} />;
+  const header = (actions) => <PageHeader title="GEO Report" description="The full breakdown: GEO score, citation probability, competitor comparison and recommendations." actions={actions} />;
 
   if (status === "loading") return <>{header()}<LoadingReport /></>;
   if (status === "error")
@@ -82,12 +93,23 @@ export default function GeoAnalysis() {
   return (
     <>
       {header(<>
-        <button className="btn btn-secondary" onClick={() => { downloadReport(current); toast.success("Report downloaded"); }}><Download size={16} /> Download report</button>
-        <button className="btn btn-secondary" onClick={() => analyze({ url: d.url, keyword: d.target_query, withRecommendations: !!d.recommendations })}><RefreshCw size={16} /> Re-run analysis</button>
+        <button className="btn" onClick={() => { downloadReport(current); toast.success("Report downloaded"); }}><Download size={16} /> Download report</button>
+        <button className="btn btn-secondary" onClick={() => analyze({
+          url: d.url,
+          keyword: d.target_query,
+          withRecommendations: !(d.recommendations === null && !d.recommendations_error),
+          withCompetitors: !d.competitors_skipped,
+        })}><RefreshCw size={16} /> Re-run analysis</button>
       </>)}
       {looksNonEnglish(d) && <div className="mb"><Callout tone="warn">This page appears to be mostly non-English. Readability, semantic relevance and main topics are built for English text, so these results may not be reliable.</Callout></div>}
 
-      <div className="row-1-2">
+      <nav className="report-nav" aria-label="Report sections">
+        {REPORT_NAV.map((item) => (
+          <a key={item.id} href={`#${item.id}`} onClick={(e) => { e.preventDefault(); document.getElementById(item.id)?.scrollIntoView({ behavior: "smooth", block: "start" }); }}>{item.label}</a>
+        ))}
+      </nav>
+
+      <div className="row-1-2" id="score">
         <Card title="Overall GEO score">
           <div className="score-card">
             <ScoreRing value={d.overall_geo_score} size={180} stroke={13} />
@@ -120,7 +142,7 @@ export default function GeoAnalysis() {
         </Card>
       </div>
 
-      <h2 className="section-title">The seven scoring areas</h2>
+      <h2 className="section-title" id="areas">The seven scoring areas</h2>
       <div className="row-2">
         {SIGNALS.map((s, i) => {
           const v = d.signals?.[s.key];
@@ -183,7 +205,7 @@ export default function GeoAnalysis() {
           {obs.length === 0 ? <p className="muted">No structural problems were flagged from the extracted fields.</p> : (
             <ul className="obs">{obs.map((o, i) => <li key={i}><Pill tone={o.tone}>{o.tone === "bad" ? "Issue" : "Check"}</Pill><span>{o.text}</span></li>)}</ul>
           )}
-          <p className="small muted" style={{ marginTop: 16 }}>See <Link to="/recommendations">AI Recommendations</Link> for how to fix them.</p>
+          <p className="small muted" style={{ marginTop: 16 }}>See <a href="#recommendations" onClick={(e) => { e.preventDefault(); document.getElementById("recommendations")?.scrollIntoView({ behavior: "smooth" }); }}>Recommendations</a> below for how to fix them.</p>
         </Card>
         <Card title="Page profile" flush>
           <table className="table kv">
@@ -209,6 +231,37 @@ export default function GeoAnalysis() {
           {p.headings.length > 12 && <p className="small muted" style={{ marginTop: 10 }}>and {p.headings.length - 12} more</p>}
         </Card>
       )}
+
+      <section className="report-section" id="citation" aria-labelledby="citation-title">
+        <div className="report-section-head">
+          <span className="eyebrow">Machine learning</span>
+          <h2 id="citation-title">Citation probability</h2>
+          <p>How likely an AI search engine is to cite this page for its topic, estimated by a model trained on labelled pages — separate from the GEO score.</p>
+        </div>
+        <CitationPanel entry={current} />
+      </section>
+
+      <section className="report-section" id="competitors" aria-labelledby="competitors-title">
+        <div className="report-section-head">
+          <span className="eyebrow">Competitive landscape</span>
+          <h2 id="competitors-title">Competitor comparison</h2>
+          <p>Top-ranking pages for “{d.target_query || "this topic"}” discovered from the web, then analyzed with the same pipeline and the same topic.</p>
+        </div>
+        <CompetitorPanel entry={current} />
+      </section>
+
+      <section className="report-section" id="recommendations" aria-labelledby="recommendations-title">
+        <div className="report-section-head">
+          <span className="eyebrow">Action plan</span>
+          <h2 id="recommendations-title">Recommendations</h2>
+          <p>Prioritized changes tied to the measured weaknesses of this page.</p>
+        </div>
+        <RecommendationsPanel entry={current} />
+      </section>
+
+      <p className="small muted report-foot">
+        Prefer a focused view? Open <Link to="/citation">Citation Prediction</Link>, <Link to="/competitors">Competitor Analysis</Link> or <Link to="/recommendations">AI Recommendations</Link> directly.
+      </p>
     </>
   );
 }

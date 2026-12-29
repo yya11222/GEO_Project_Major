@@ -2,7 +2,8 @@ import { useEffect } from "react";
 import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 import AppLayout from "./components/AppLayout";
 import Landing from "./pages/Landing";
-import Overview from "./pages/Overview";
+import Dashboard from "./pages/Dashboard";
+import WebsiteAnalysis from "./pages/WebsiteAnalysis";
 import GeoAnalysis from "./pages/GeoAnalysis";
 import Citation from "./pages/Citation";
 import Competitors from "./pages/Competitors";
@@ -30,7 +31,9 @@ export default function App() {
       <Routes>
         <Route path="/" element={<Landing />} />
         <Route element={<AppLayout />}>
-          <Route path="/overview" element={<Overview />} />
+          <Route path="/overview" element={<Navigate to="/dashboard" replace />} />
+          <Route path="/dashboard" element={<Dashboard />} />
+          <Route path="/analyze" element={<WebsiteAnalysis />} />
           <Route path="/report" element={<GeoAnalysis />} />
           <Route path="/citation" element={<Citation />} />
           <Route path="/competitors" element={<Competitors />} />

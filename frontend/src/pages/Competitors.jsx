@@ -1,7 +1,7 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { Minus, Plus, TrendingUp, Users } from "lucide-react";
-import { analyzeUrl } from "../api/client";
+import { ArrowUpRight, Minus, Plus, Search, TrendingUp, Users } from "lucide-react";
+import { analyzeUrl, discoverCompetitors } from "../api/client";
 import { useAnalysis } from "../context/AnalysisContext";
 import { useToast } from "../context/ToastContext";
 import { SIGNALS } from "../lib/constants";
@@ -14,6 +14,18 @@ import { ComparisonChart, RadarProfile } from "../components/Charts";
 const MAX_COMPETITORS = 4;
 const signed = (n) => (n > 0 ? `+${n.toFixed(1)}` : n < 0 ? `−${Math.abs(n).toFixed(1)}` : "0.0");
 
+/** Add a URL to the competitor list, filling the first empty slot or appending. */
+function addCompetitorUrl(others, rawUrl, ownUrl) {
+  const clean = normalizeUrl(rawUrl);
+  if (!clean || clean === normalizeUrl(ownUrl || "")) return { others, added: false };
+  const exists = others.some((o) => normalizeUrl(o) === clean);
+  if (exists) return { others, added: false };
+  const emptyIndex = others.findIndex((o) => !o.trim());
+  if (emptyIndex >= 0) return { others: others.map((o, i) => (i === emptyIndex ? clean : o)), added: true };
+  if (others.length >= MAX_COMPETITORS) return { others, added: false };
+  return { others: [...others, clean], added: true };
+}
+
 export default function Competitors() {
   const { current, comparison, setComparison } = useAnalysis();
   const toast = useToast();
@@ -21,14 +33,59 @@ export default function Competitors() {
   const [others, setOthers] = useState(["", ""]);
   const [keyword, setKeyword] = useState(current?.data.target_query || "");
   const [err, setErr] = useState("");
+
+  // Competitor discovery (live web search for top-ranking pages on the topic)
+  const [discoverTopic, setDiscoverTopic] = useState(current?.data.target_query || "");
+  const [discovery, setDiscovery] = useState(null);     // { status: "loading" | "done" | "error", candidates?, message?, topic? }
   const running = !!comparison?.running;
+
+  // The current report may arrive after this page mounts (history loads async).
+  // Prefill empty fields from it without overwriting anything the user typed.
+  useEffect(() => {
+    const d = current?.data;
+    if (!d) return;
+    setOwn((v) => v || d.url || "");
+    setKeyword((v) => v || d.target_query || "");
+    setDiscoverTopic((v) => v || d.target_query || "");
+  }, [current]);
+  const discovering = discovery?.status === "loading";
+  const candidates = discovery?.candidates || [];
+
+  async function findCompetitors(e) {
+    e?.preventDefault?.();
+    const topic = discoverTopic.trim();
+    if (topic.length < 2) { setDiscovery({ status: "error", message: "Enter the topic you want competitors for (at least 2 characters)." }); return; }
+    setDiscovery({ status: "loading" });
+    try {
+      const res = await discoverCompetitors({ keyword: topic, url: normalizeUrl(own) || "", limit: 6 });
+      setDiscovery({ status: "done", candidates: res.candidates || [], message: res.message, topic: res.topic || topic, provider: res.provider, instance: res.instance });
+    } catch (ex) {
+      setDiscovery({ status: "error", message: ex.message });
+    }
+  }
+
+  function chooseCandidate(url) {
+    const result = addCompetitorUrl(others, url, own);
+    if (!result.added) {
+      toast.info(others.some((o) => normalizeUrl(o) === normalizeUrl(url)) ? "Already in your comparison list" : `You can compare up to ${MAX_COMPETITORS} competitors`);
+      return;
+    }
+    setOthers(result.others);
+    if (!keyword.trim()) setKeyword(discovery?.topic || discoverTopic.trim());
+    toast.success(`${hostOf(url)} added to the comparison`);
+  }
+
+  function isChosen(url) {
+    const clean = normalizeUrl(url);
+    return others.some((o) => normalizeUrl(o) === clean);
+  }
 
   async function run(e) {
     e.preventDefault();
     const ownUrl = normalizeUrl(own);
     const comps = others.map((o) => normalizeUrl(o)).filter(Boolean);
     if (!ownUrl) return setErr("Enter the address of your page.");
-    if (!comps.length) return setErr("Add at least one competitor page.");
+    if (!comps.length) return setErr("Add at least one competitor page — discover some above or paste a URL.");
     setErr("");
 
     let rows = [{ url: ownUrl, isYou: true, status: "queued" }, ...comps.map((url) => ({ url, isYou: false, status: "queued" }))];
@@ -41,7 +98,9 @@ export default function Competitors() {
       push(true);
       try {
         const reuse = i === 0 && current && current.data.url === rows[0].url && (!shared || shared === current.data.target_query);
-        const data = reuse ? current.data : await analyzeUrl({ url: rows[i].url, keyword: shared, withRecommendations: false });
+        const data = reuse
+          ? current.data
+          : await analyzeUrl({ url: rows[i].url, keyword: shared, withRecommendations: false, withCompetitors: false, save: false });
         if (i === 0 && !shared) shared = data.target_query; // competitors are scored against the same topic
         rows = rows.map((r, j) => (j === i ? { ...r, status: "done", data } : r));
       } catch (ex) {
@@ -69,10 +128,75 @@ export default function Competitors() {
   const weaknesses = gaps.filter((g) => g.yours < g.best).sort((a, b) => (a.yours - a.best) - (b.yours - b.best));
   const rank = you ? done.findIndex((r) => r.isYou) + 1 : null;
   const top = rivals[0];
+  const latestDiscovery = current?.data?.competitors;
+  const latestCandidates = latestDiscovery?.status === "ok" ? (latestDiscovery.candidates || []) : [];
 
   return (
     <>
-      <PageHeader title="Competitor Analysis" description="Every page is checked the same way, against the same topic, so the scores are comparable." />
+      <PageHeader title="Competitor Analysis" description="Discover top-ranking pages for your topic, then compare them with your page — every page is checked the same way, against the same topic." />
+
+      <Card title="Discover competitors" description="Searches the live web for top-ranking pages about a topic, excluding your own site and social/video networks. Nothing is invented — if search is unavailable you will see why." className="mb">
+        <form className="discover-form" onSubmit={findCompetitors} noValidate>
+          <div className="field grow">
+            <label htmlFor="discover-topic">Topic to find competitors for</label>
+            <input id="discover-topic" className="input" value={discoverTopic} onChange={(e) => setDiscoverTopic(e.target.value)} placeholder="e.g. how does search engine optimization work" />
+          </div>
+          <button className="btn" type="submit" disabled={discovering}>
+            {discovering ? <><Spinner /> Searching</> : <><Search size={16} aria-hidden="true" /> Find competitors</>}
+          </button>
+        </form>
+
+        {discovery?.status === "error" && (
+          <div className="mt"><Callout tone="warn"><strong>Competitor discovery failed.</strong> {discovery.message}</Callout></div>
+        )}
+
+        {discovery?.status === "done" && candidates.length === 0 && (
+          <div className="mt"><Callout tone="info"><strong>No usable competitor pages were found.</strong> {discovery.message || "Try a more specific topic, or paste competitor URLs manually below."}</Callout></div>
+        )}
+
+        {discovery?.status === "done" && candidates.length > 0 && (
+          <div className="disc-result">
+            <p className="small muted disc-meta">
+              {candidates.length} top-ranking page{candidates.length === 1 ? "" : "s"} for “{discovery.topic}”{discovery.instance ? ` · via ${hostOf(discovery.instance)}` : ""}. Pick up to {MAX_COMPETITORS} to compare.
+            </p>
+            <ol className="disc-list">
+              {candidates.map((c) => {
+                const chosen = isChosen(c.url);
+                return (
+                  <li key={c.url}>
+                    <span className="disc-pos">{c.position}</span>
+                    <div className="disc-body">
+                      <a href={c.url} target="_blank" rel="noreferrer" className="disc-title">{c.title || c.domain} <ArrowUpRight size={14} aria-hidden="true" /></a>
+                      <span className="disc-domain">{c.domain}{pathOf(c.url) !== "/" ? pathOf(c.url) : ""}</span>
+                      {c.snippet && <p className="disc-snippet">{c.snippet}</p>}
+                    </div>
+                    <button type="button" className={`btn btn-sm ${chosen ? "btn-secondary" : ""}`} disabled={chosen} onClick={() => chooseCandidate(c.url)}>
+                      {chosen ? "Added" : <><Plus size={14} aria-hidden="true" /> Add</>}
+                    </button>
+                  </li>
+                );
+              })}
+            </ol>
+          </div>
+        )}
+
+        {latestCandidates.length > 0 && (
+          <div className="disc-saved">
+            <p className="small muted">From your current analysis of {hostOf(current.data.url)} ({latestCandidates.length} discovered for “{latestDiscovery.topic || current.data.target_query}”):</p>
+            <div className="disc-chips">
+              {latestCandidates.map((c) => {
+                const chosen = isChosen(c.url);
+                return (
+                  <button type="button" key={c.url} className={`chip-btn ${chosen ? "on" : ""}`} disabled={chosen} onClick={() => chooseCandidate(c.url)} title={c.url}>
+                    {chosen ? "Added" : <Plus size={13} aria-hidden="true" />} {c.domain}
+                  </button>
+                );
+              })}
+            </div>
+            <Link className="card-link" to="/report">See the automatic comparison in your report</Link>
+          </div>
+        )}
+      </Card>
 
       <Card title="Pages to compare">
         <form onSubmit={run} className="cmp-form" noValidate>
@@ -101,7 +225,7 @@ export default function Competitors() {
           {err && <p className="field-error full" role="alert">{err}</p>}
           <div className="full cmp-actions">
             <button className="btn" type="submit" disabled={running}>{running ? <><Spinner /> Comparing</> : "Compare pages"}</button>
-            <span className="hint">Pages are analyzed one at a time; each takes a few seconds.</span>
+            <span className="hint">Pages are analyzed one at a time with the same topic; each takes a few seconds. Comparison runs are not added to your analysis history.</span>
           </div>
         </form>
       </Card>
@@ -109,7 +233,7 @@ export default function Competitors() {
       {rows.length === 0 && (
         <Card className="mt">
           <div className="planned-note big"><Users size={22} aria-hidden="true" />
-            <p>{current ? "Add one or more competitor pages above and press Compare pages." : <>Tip: <Link to="/overview">analyze your own page</Link> first and this form fills in your page and its topic.</>}</p></div>
+            <p>{current ? "Discover competitors for your topic above, add the ones you want, and press Compare pages." : <>Tip: <Link to="/analyze">analyze your own page</Link> first — this form then fills in your page and topic, and the report shows discovered competitors automatically.</>}</p></div>
         </Card>
       )}
 
@@ -195,7 +319,7 @@ export default function Competitors() {
                             <td><div className="cell-site"><strong>{hostOf(r.url)}{r.isYou && <> <Badge variant="teal">You</Badge></>}</strong><span>{pathOf(r.url) || "/"}</span></div></td>
                             <td className="num"><Pill tone={scoreTone(r.data.overall_geo_score)}>{fmtScore(r.data.overall_geo_score)}</Pill></td>
                             {SIGNALS.map((s) => <td key={s.key} className="num">{fmtScore(r.data.signals[s.key])}</td>)}
-                            <td className="num">{r.data.page.word_count.toLocaleString()}</td>
+                            <td className="num">{(r.data.page?.word_count ?? 0).toLocaleString()}</td>
                             <td className={`num delta ${delta > 0 ? "pos" : delta < 0 ? "neg" : ""}`}>{r.isYou || delta === null ? "—" : signed(delta)}</td>
                           </tr>
                         );

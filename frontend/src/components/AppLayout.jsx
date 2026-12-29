@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { NavLink, Outlet, useLocation } from "react-router-dom";
-import { BarChart3, History as HistoryIcon, LayoutDashboard, Menu, Plus, Settings as SettingsIcon, Sparkles, Target, Users } from "lucide-react";
+import { BarChart3, History as HistoryIcon, LayoutDashboard, Menu, Plus, ScanSearch, Settings as SettingsIcon, Users } from "lucide-react";
 import { useAnalysis } from "../context/AnalysisContext";
 import { fmtDate, hostOf } from "../lib/format";
 import ApiStatus from "./ApiStatus";
@@ -9,11 +9,10 @@ import Dialog from "./Dialog";
 import UrlForm from "./UrlForm";
 
 const NAV = [
-  { to: "/overview", label: "Overview", icon: LayoutDashboard },
-  { to: "/report", label: "GEO Analysis", icon: BarChart3 },
-  { to: "/citation", label: "Citation Prediction", icon: Target },
+  { to: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
+  { to: "/analyze", label: "Website Analysis", icon: ScanSearch },
+  { to: "/report", label: "GEO Report", icon: BarChart3 },
   { to: "/competitors", label: "Competitor Analysis", icon: Users },
-  { to: "/recommendations", label: "AI Recommendations", icon: Sparkles },
   { to: "/history", label: "Analysis History", icon: HistoryIcon },
   { to: "/settings", label: "Settings", icon: SettingsIcon },
 ];
@@ -62,7 +61,7 @@ export default function AppLayout() {
       </div>
 
       <Dialog open={dialog} onClose={() => setDialog(false)} title="Analyze a website">
-        <UrlForm variant="inline" autoFocus onDone={() => setDialog(false)} />
+        <UrlForm variant="inline" autoFocus redirectTo="/report" onDone={() => setDialog(false)} />
       </Dialog>
     </div>
   );

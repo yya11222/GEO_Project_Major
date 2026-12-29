@@ -51,7 +51,7 @@ export default function History() {
     return (
       <>
         <PageHeader title="Analysis History" description="Every website you analyze is saved here." />
-        <Card><EmptyState icon={HistoryIcon} title="Nothing analyzed yet" actions={<Link className="btn" to="/overview">Analyze a website</Link>}>Every analysis you run is saved here so you can reopen the report or watch a page’s score change over time.</EmptyState></Card>
+        <Card><EmptyState icon={HistoryIcon} title="Nothing analyzed yet" actions={<Link className="btn" to="/analyze">Analyze a website</Link>}>Every analysis you run is saved here so you can reopen the report or watch a page’s score change over time.</EmptyState></Card>
       </>
     );
 
@@ -89,7 +89,7 @@ export default function History() {
                   <td className="num"><Pill tone={scoreTone(h.data.overall_geo_score)}>{fmtScore(h.data.overall_geo_score)}</Pill></td>
                   <td className="nowrap">{fmtDate(h.analyzedAt)}</td>
                   <td className="nowrap actions-cell">
-                    <button className="btn btn-secondary btn-sm" onClick={() => { openEntry(h.id); navigate("/overview"); }}>View Report</button>
+                    <button className="btn btn-secondary btn-sm" onClick={() => { openEntry(h.id); navigate("/report"); }}>View Report</button>
                     <button className="btn btn-secondary btn-sm" onClick={() => { downloadReport(h); toast.success("Report downloaded"); }}><Download size={14} aria-hidden="true" /> Download Report</button>
                     <button className="btn btn-danger btn-sm" onClick={() => setToDelete(h)}><Trash2 size={14} aria-hidden="true" /> Delete Report</button>
                   </td>

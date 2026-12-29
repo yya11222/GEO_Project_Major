@@ -33,8 +33,18 @@ export function AnalysisProvider({ children }) {
   const [predictions, setPredictions] = useState({});     // { [entryId]: { status, result?, message? } }
   const requested = useRef(new Set());
 
+  const bootstrapped = useRef(false);
+
   useEffect(() => { saveHistory(history); }, [history]);
   useEffect(() => { saveSettings(settings); }, [settings]);
+
+  // On a fresh page load there is no "current" report yet. Open the newest saved
+  // analysis so /report, /competitors and the topbar show real data immediately.
+  useEffect(() => {
+    if (bootstrapped.current || current || history.length === 0) return;
+    bootstrapped.current = true;
+    setCurrent(history[0]);
+  }, [history, current]);
 
   // Load saved reports from the server database. If the database is not reachable,
   // the local browser history stays in place so recent reports still open.
@@ -67,6 +77,11 @@ export function AnalysisProvider({ children }) {
       };
       setCurrent(entry);
       setHistory((h) => [entry, ...h.filter((x) => x.id !== entry.id)].sort(newestFirst).slice(0, HISTORY_MAX));
+      setComparison(null);
+      if (data.citation_prediction && typeof data.citation_prediction.probability === "number") {
+        requested.current.add(entry.id);
+        setPredictions((p) => ({ ...p, [entry.id]: { status: "ok", result: data.citation_prediction, source: "analysis" } }));
+      }
       setStatus("idle");
       toast.success(`Analysis complete for ${hostOf(data.url)}`);
       return entry;
@@ -77,12 +92,35 @@ export function AnalysisProvider({ children }) {
     }
   }, [toast]);
 
-  const ensurePrediction = useCallback((entry) => {
+  /**
+   * New analyses already carry citation_prediction from POST /analyze. Older
+   * saved reports fall back to POST /predict using their stored features.
+   */
+  const ensurePrediction = useCallback((entry, force = false) => {
     if (!entry || requested.current.has(entry.id)) return;
+    const inline = entry.data?.citation_prediction;
+    if (!force) {
+      if (inline && typeof inline.probability === "number") {
+        requested.current.add(entry.id);
+        setPredictions((p) => ({ ...p, [entry.id]: { status: "ok", result: inline, source: "analysis" } }));
+        return;
+      }
+      if (entry.data && Object.prototype.hasOwnProperty.call(entry.data, "citation_prediction") && inline === null) {
+        requested.current.add(entry.id);
+        setPredictions((p) => ({
+          ...p,
+          [entry.id]: {
+            status: "unavailable",
+            message: entry.data.citation_prediction_error || "The citation model was unavailable when this page was analyzed.",
+          },
+        }));
+        return;
+      }
+    }
     requested.current.add(entry.id);
     setPredictions((p) => ({ ...p, [entry.id]: { status: "loading" } }));
     predictCitation(entry.data)
-      .then((result) => setPredictions((p) => ({ ...p, [entry.id]: { status: "ok", result } })))
+      .then((result) => setPredictions((p) => ({ ...p, [entry.id]: { status: "ok", result, source: "predict" } })))
       .catch((e) => setPredictions((p) => ({
         ...p,
         [entry.id]: e.status === 404 || e.status === 405 || e.status === 503
@@ -94,7 +132,12 @@ export function AnalysisProvider({ children }) {
   const retryPrediction = useCallback((entry) => {
     if (!entry) return;
     requested.current.delete(entry.id);
-    ensurePrediction(entry);
+    setPredictions((p) => {
+      const next = { ...p };
+      delete next[entry.id];
+      return next;
+    });
+    ensurePrediction(entry, true);
   }, [ensurePrediction]);
 
   const openEntry = useCallback((id) => {
@@ -125,6 +168,8 @@ export function AnalysisProvider({ children }) {
         return false;
       }
     }
+    requested.current.clear();
+    setPredictions({});
     setHistory([]); setCurrent(null); toast.info("History cleared");
     return true;
   }, [history, toast]);

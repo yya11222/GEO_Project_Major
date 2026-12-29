@@ -94,10 +94,50 @@ CREATE TABLE IF NOT EXISTS analyses (
     signals JSONB NOT NULL DEFAULT '{}'::jsonb,
     metrics JSONB NOT NULL DEFAULT '{}'::jsonb,
     result JSONB NOT NULL,
+    citation_probability REAL,
+    recommendation_source TEXT,
     created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 CREATE INDEX IF NOT EXISTS analyses_created_at_idx ON analyses (created_at DESC);
 CREATE INDEX IF NOT EXISTS analyses_url_idx ON analyses (url);
+
+-- Additive migrations for databases created before these columns existed.
+ALTER TABLE analyses ADD COLUMN IF NOT EXISTS citation_probability REAL;
+ALTER TABLE analyses ADD COLUMN IF NOT EXISTS recommendation_source TEXT;
+
+CREATE TABLE IF NOT EXISTS analysis_citations (
+    analysis_id   INTEGER PRIMARY KEY REFERENCES analyses(id) ON DELETE CASCADE,
+    probability   REAL NOT NULL,
+    model_version TEXT,
+    result        JSONB NOT NULL DEFAULT '{}'::jsonb,
+    created_at    TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE TABLE IF NOT EXISTS analysis_competitors (
+    analysis_id INTEGER NOT NULL REFERENCES analyses(id) ON DELETE CASCADE,
+    position    INTEGER NOT NULL,
+    url         TEXT NOT NULL,
+    domain      TEXT,
+    title       TEXT,
+    snippet     TEXT,
+    provider    TEXT,
+    PRIMARY KEY (analysis_id, position),
+    UNIQUE (analysis_id, url)
+);
+CREATE INDEX IF NOT EXISTS analysis_competitors_analysis_idx ON analysis_competitors (analysis_id);
+CREATE INDEX IF NOT EXISTS analysis_competitors_domain_idx ON analysis_competitors (domain);
+
+CREATE TABLE IF NOT EXISTS analysis_recommendations (
+    analysis_id    INTEGER NOT NULL REFERENCES analyses(id) ON DELETE CASCADE,
+    position       INTEGER NOT NULL,
+    priority       TEXT,
+    issue          TEXT,
+    recommendation TEXT NOT NULL,
+    reason         TEXT,
+    source         TEXT,
+    PRIMARY KEY (analysis_id, position)
+);
+CREATE INDEX IF NOT EXISTS analysis_recommendations_analysis_idx ON analysis_recommendations (analysis_id);
 """
 
 
@@ -202,26 +242,105 @@ def export_dataset(conn, path):
 # Dashboard reports (Report database)
 # ---------------------------------------------------------------------------
 
+def _finite_number(value):
+    """Return value as a JSON-safe float, or None when it is not numeric."""
+    if isinstance(value, bool) or value is None:
+        return None
+    try:
+        number = float(value)
+    except (TypeError, ValueError):
+        return None
+    if number != number or number in (float("inf"), float("-inf")):
+        return None
+    return number
+
+
 def save_analysis(conn, result: dict):
-    """Insert one analysis result. Returns (id, created_at)."""
-    with conn.cursor() as cur:
-        cur.execute(
-            """INSERT INTO analyses (url, domain, target_query, overall_geo_score,
-                                     signals, metrics, result)
-               VALUES (%s, %s, %s, %s, %s::jsonb, %s::jsonb, %s::jsonb)
-               RETURNING id, created_at""",
-            (
-                result.get("url", ""),
-                (result.get("page") or {}).get("domain"),
-                result.get("target_query", ""),
-                result.get("overall_geo_score", 0),
-                json.dumps(result.get("signals") or {}),
-                json.dumps(result.get("metrics") or {}),
-                json.dumps(result),
-            ),
-        )
-        row = cur.fetchone()
-    conn.commit()
+    """Insert one analysis plus its normalised citation/competitor/recommendation rows.
+
+    The full payload is also stored in ``analyses.result`` so old and new reports
+    can always be reopened. Child tables make the stored entities queryable and
+    are written in the same transaction. Returns (id, created_at).
+    """
+    citation = result.get("citation_prediction")
+    citation = citation if isinstance(citation, dict) else {}
+    probability = _finite_number(citation.get("probability"))
+    recommendation_source = result.get("recommendations_source")
+    recommendations = [r for r in (result.get("recommendations") or []) if isinstance(r, dict)]
+    competitors = result.get("competitors")
+    competitors = competitors if isinstance(competitors, dict) else {}
+    candidates = [c for c in (competitors.get("candidates") or []) if isinstance(c, dict)]
+    provider = competitors.get("provider") or ("searxng" if candidates else None)
+
+    try:
+        with conn.cursor() as cur:
+            cur.execute(
+                """INSERT INTO analyses (url, domain, target_query, overall_geo_score,
+                                         signals, metrics, result, citation_probability,
+                                         recommendation_source)
+                   VALUES (%s, %s, %s, %s, %s::jsonb, %s::jsonb, %s::jsonb, %s, %s)
+                   RETURNING id, created_at""",
+                (
+                    result.get("url", ""),
+                    (result.get("page") or {}).get("domain"),
+                    result.get("target_query", ""),
+                    result.get("overall_geo_score", 0),
+                    json.dumps(result.get("signals") or {}),
+                    json.dumps(result.get("metrics") or {}),
+                    json.dumps(result),
+                    probability,
+                    recommendation_source,
+                ),
+            )
+            row = cur.fetchone()
+            analysis_id = row[0]
+
+            if probability is not None:
+                cur.execute(
+                    """INSERT INTO analysis_citations (analysis_id, probability, model_version, result)
+                       VALUES (%s, %s, %s, %s::jsonb)
+                       ON CONFLICT (analysis_id) DO UPDATE SET
+                           probability=EXCLUDED.probability,
+                           model_version=EXCLUDED.model_version,
+                           result=EXCLUDED.result""",
+                    (analysis_id, probability, citation.get("model_version"),
+                     json.dumps(citation)),
+                )
+
+            seen_urls = set()
+            position = 0
+            for candidate in candidates:
+                url = str(candidate.get("url") or "").strip()
+                if not url or url in seen_urls:
+                    continue
+                seen_urls.add(url)
+                position += 1
+                cur.execute(
+                    """INSERT INTO analysis_competitors
+                           (analysis_id, position, url, domain, title, snippet, provider)
+                       VALUES (%s, %s, %s, %s, %s, %s, %s)""",
+                    (analysis_id, position, url, candidate.get("domain") or "",
+                     candidate.get("title") or "", candidate.get("snippet") or "", provider),
+                )
+
+            position = 0
+            for rec in recommendations:
+                text = str(rec.get("recommendation") or "").strip()
+                if not text:
+                    continue
+                position += 1
+                cur.execute(
+                    """INSERT INTO analysis_recommendations
+                           (analysis_id, position, priority, issue, recommendation, reason, source)
+                       VALUES (%s, %s, %s, %s, %s, %s, %s)""",
+                    (analysis_id, position, str(rec.get("priority") or "unknown").lower(),
+                     str(rec.get("issue") or ""), text, str(rec.get("reason") or ""),
+                     recommendation_source),
+                )
+        conn.commit()
+    except Exception:
+        conn.rollback()
+        raise
     return row[0], row[1]
 
 
@@ -243,14 +362,16 @@ def list_analyses(conn, limit=50, include_result=False):
         if include_result:
             cur.execute(
                 """SELECT id, url, domain, target_query, overall_geo_score,
-                          signals, metrics, result, created_at
+                          signals, metrics, result, citation_probability,
+                          recommendation_source, created_at
                    FROM analyses ORDER BY created_at DESC LIMIT %s""",
                 (limit,),
             )
         else:
             cur.execute(
                 """SELECT id, url, domain, target_query, overall_geo_score,
-                          signals, metrics, created_at
+                          signals, metrics, citation_probability,
+                          recommendation_source, created_at
                    FROM analyses ORDER BY created_at DESC LIMIT %s""",
                 (limit,),
             )
@@ -262,7 +383,8 @@ def get_analysis(conn, analysis_id: int):
     with conn.cursor() as cur:
         cur.execute(
             """SELECT id, url, domain, target_query, overall_geo_score,
-                      signals, metrics, result, created_at
+                      signals, metrics, result, citation_probability,
+                      recommendation_source, created_at
                FROM analyses WHERE id = %s""",
             (analysis_id,),
         )

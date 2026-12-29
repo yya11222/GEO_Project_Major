@@ -12,6 +12,9 @@ __pycache__/
 geo_vector_metadata.json
 test_websites.txt
 
+# Local agent tooling
+.opencode/
+
 # Dependencies
 node_modules/
 frontend/node_modules/

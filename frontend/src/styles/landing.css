@@ -17,7 +17,9 @@
 
 
 /* ================= Hero ================= */
-.hero { position: relative; background: var(--navy); color: #fff; overflow: hidden; isolation: isolate; }
+section.hero { position: relative; background: var(--navy); color: #fff; overflow: hidden; isolation: isolate; }
+/* The URL form also carries the class "hero" for its dark styling — it must not inherit the section background. */
+.url-form.hero { position: relative; background: transparent; overflow: visible; }
 .hero-bg { position: absolute; inset: 0; z-index: -1; background:
   radial-gradient(640px 640px at 88% 8%, rgba(22,184,166,.32), transparent 68%),
   radial-gradient(560px 560px at 4% 96%, rgba(139,124,246,.28), transparent 68%),

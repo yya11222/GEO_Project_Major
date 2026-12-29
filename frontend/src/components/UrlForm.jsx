@@ -5,13 +5,18 @@ import { useAnalysis } from "../context/AnalysisContext";
 import { normalizeUrl } from "../lib/format";
 import { Spinner } from "./ui";
 
-/** variant: "hero" (dark background, collapsed options) | "inline" (light, options always visible) */
-export default function UrlForm({ variant = "inline", onDone, autoFocus = false }) {
+/**
+ * variant: "hero" (dark background, collapsed options) | "inline" (light, options always visible)
+ * redirectTo: where to go while the analysis runs. Use the current page ("/analyze")
+ * to keep the visitor on the Website Analysis screen and show progress there.
+ */
+export default function UrlForm({ variant = "inline", onDone, autoFocus = false, redirectTo = "/report" }) {
   const { analyze, status, settings } = useAnalysis();
   const navigate = useNavigate();
   const [url, setUrl] = useState("");
   const [keyword, setKeyword] = useState("");
   const [withRecs, setWithRecs] = useState(settings.includeRecommendations);
+  const [withCompetitors, setWithCompetitors] = useState(settings.includeCompetitors);
   const [err, setErr] = useState("");
   const [more, setMore] = useState(variant !== "hero");
   const loading = status === "loading";
@@ -22,9 +27,9 @@ export default function UrlForm({ variant = "inline", onDone, autoFocus = false 
     const clean = normalizeUrl(url);
     if (!clean) { setErr("Enter a full web address, for example example.com/blog/post."); return; }
     setErr("");
-    navigate("/overview");
+    if (redirectTo) navigate(redirectTo);
     onDone?.();
-    await analyze({ url: clean, keyword: keyword.trim(), withRecommendations: withRecs });
+    await analyze({ url: clean, keyword: keyword.trim(), withRecommendations: withRecs, withCompetitors });
   }
 
   return (
@@ -57,7 +62,11 @@ export default function UrlForm({ variant = "inline", onDone, autoFocus = false 
           </div>
           <label className="check">
             <input type="checkbox" checked={withRecs} onChange={(e) => setWithRecs(e.target.checked)} />
-            <span>Include AI recommendations<br /><span className="hint">Takes a few extra seconds.</span></span>
+            <span>Include AI recommendations<br /><span className="hint">Takes a few extra seconds; falls back to measured rules if the AI service is unavailable.</span></span>
+          </label>
+          <label className="check">
+            <input type="checkbox" checked={withCompetitors} onChange={(e) => setWithCompetitors(e.target.checked)} />
+            <span>Discover top-ranking competitors<br /><span className="hint">Searches for real pages about the same topic so you can benchmark against them.</span></span>
           </label>
         </div>
       )}
