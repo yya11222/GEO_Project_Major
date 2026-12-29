@@ -1,6 +1,6 @@
 import { BRAND, PRIORITIES, SIGNALS } from "./constants";
 import { fmtDate, fmtScore, hostOf, scoreTone } from "./format";
-import { buildObservations, buildSummary, groupByPriority } from "./insights";
+import { buildObservations, buildSummary, groupByPriority, totalPoints, weightOf } from "./insights";
 
 /**
  * Report download. Builds a standalone HTML report from a saved analysis entry
@@ -49,11 +49,14 @@ export function buildReportHtml(entry) {
   const obs = buildObservations(d);
   const groups = groupByPriority(d.recommendations);
   const recCount = (d.recommendations || []).length;
-  const total = SIGNALS.reduce((a, s) => a + (d.signals?.[s.key] ?? 0) * s.weight, 0);
+  const total = totalPoints(d);
 
-  const areaRows = SIGNALS.map((s) => `
+  const areaRows = SIGNALS.map((s) => {
+    const w = weightOf(d, s);
+    return `
       <tr><td>${esc(s.label)}</td><td class="n">${fmtScore(d.signals?.[s.key])}</td>
-      <td class="n">${Math.round(s.weight * 100)}%</td><td class="n">${fmtScore((d.signals?.[s.key] ?? 0) * s.weight)}</td></tr>`).join("");
+      <td class="n">${Math.round(w * 100)}%</td><td class="n">${fmtScore((d.signals?.[s.key] ?? 0) * w)}</td></tr>`;
+  }).join("");
 
   const issues = obs.length
     ? `<ul class="plain">${obs.map((o) => `<li>${esc(o.text)}</li>`).join("")}</ul>`
@@ -64,6 +67,12 @@ export function buildReportHtml(entry) {
         .map((k) => `<tr><td>${esc(k.term)}</td><td class="n">${Number(k.score).toFixed(3)}</td></tr>`).join("")}</tbody></table>`
     : `<p class="note">There wasn’t enough text to pick out main topics.</p>`;
 
+  const m = d.metrics || {};
+  const entities = p.entity_density ?? m.entity_density;
+  const facts = p.factual_density ?? m.factual_density;
+  const authLinks = p.authoritative_links ?? m.authoritative_links;
+  const extLinks = p.external_links ?? m.external_links;
+  const flesch = p.readability_flesch ?? m.readability_flesch;
   const profile = [
     ["Website", p.domain || hostOf(d.url)],
     ["Words of text", typeof p.word_count === "number" ? p.word_count.toLocaleString() : "—"],
@@ -71,6 +80,11 @@ export function buildReportHtml(entry) {
     ["Meta description", p.has_meta_description ? "Present" : "Missing"],
     ["Structured data", p.has_structured_data ? "Detected" : "Not detected"],
     ["Ads and promotions", `${p.ad_density_percent ?? 0}%`],
+    ["Flesch Reading Ease", typeof flesch === "number" ? fmtScore(flesch) : "Not measured"],
+    ["Named entities per 100 words", typeof entities === "number" ? fmtScore(entities, 2) : "Not measured"],
+    ["Numbers / statistics per 100 words", typeof facts === "number" ? fmtScore(facts, 2) : "Not measured"],
+    ["Authoritative links", typeof authLinks === "number" ? String(authLinks) : "Not measured"],
+    ["External links", typeof extLinks === "number" ? String(extLinks) : "Not measured"],
   ].map(([k, v]) => `<tr><td>${esc(k)}</td><td>${esc(v)}</td></tr>`).join("");
 
   let recs;
@@ -103,7 +117,7 @@ export function buildReportHtml(entry) {
 
   <h2>Score by area</h2>
   <table><thead><tr><th>Area</th><th class="n">Score</th><th class="n">Counts for</th><th class="n">Points</th></tr></thead>
-  <tbody>${areaRows}<tr><td colspan="3"><strong>Overall score</strong></td><td class="n"><strong>${fmtScore(total)}</strong></td></tr></tbody></table>
+  <tbody>${areaRows}<tr><td colspan="3"><strong>Overall score</strong></td><td class="n"><strong>${fmtScore(d.overall_geo_score ?? total)}</strong></td></tr></tbody></table>
 
   <h2>Identified issues</h2>${issues}
   <h2>Main topics</h2>${topics}

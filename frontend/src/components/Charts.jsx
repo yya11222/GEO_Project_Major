@@ -9,14 +9,14 @@ const cursor = { fill: "rgba(16,27,53,0.04)" };
 /** series: [{ name, signals, color }]. Pass signals = null for an empty frame. */
 export function RadarProfile({ series, height = 260 }) {
   const data = SIGNALS.map((s) => {
-    const o = { axis: s.label };
+    const o = { axis: s.short || s.label };
     series.forEach((x, i) => { o[`s${i}`] = x.signals?.[s.key] ?? 0; });
     return o;
   });
   return (
-    <div style={{ height }} role="img" aria-label="Radar chart of the four scoring areas">
+    <div style={{ height }} role="img" aria-label="Radar chart of the seven scoring areas">
       <ResponsiveContainer width="100%" height="100%">
-        <RadarChart data={data} outerRadius="70%" margin={{ top: 8, right: 24, bottom: 8, left: 24 }}>
+        <RadarChart data={data} outerRadius="62%" margin={{ top: 14, right: 56, bottom: 14, left: 56 }}>
           <PolarGrid stroke={C.line} />
           <PolarAngleAxis dataKey="axis" tick={{ ...axis, fill: C.text }} />
           <PolarRadiusAxis domain={[0, 100]} tick={false} axisLine={false} />
@@ -32,9 +32,9 @@ export function RadarProfile({ series, height = 260 }) {
 }
 
 /** One stacked bar showing each area's weighted share of the overall score. */
-export function ContributionBar({ signals }) {
+export function ContributionBar({ signals, weights }) {
   const row = { name: "Score" };
-  SIGNALS.forEach((s) => { row[s.key] = (signals?.[s.key] ?? 0) * s.weight; });
+  SIGNALS.forEach((s) => { row[s.key] = (signals?.[s.key] ?? 0) * (weights?.[s.key] ?? s.weight); });
   return (
     <div style={{ height: 44 }} role="img" aria-label="Stacked bar of each area's contribution to the overall score">
       <ResponsiveContainer width="100%" height="100%">
@@ -69,12 +69,12 @@ export function TermsChart({ terms }) {
 /** rows = [{ label, signals }] */
 export function ComparisonChart({ rows }) {
   const data = SIGNALS.map((s) => {
-    const o = { signal: s.label };
+    const o = { signal: s.short || s.label };
     rows.forEach((r, i) => { o[`s${i}`] = r.signals?.[s.key] ?? 0; });
     return o;
   });
   return (
-    <div style={{ height: 320 }} role="img" aria-label="Grouped bar chart comparing the four areas across websites">
+    <div style={{ height: 320 }} role="img" aria-label="Grouped bar chart comparing the seven areas across websites">
       <ResponsiveContainer width="100%" height="100%">
         <BarChart data={data} margin={{ top: 8, right: 8, bottom: 0, left: -12 }}>
           <CartesianGrid vertical={false} stroke={C.line} />

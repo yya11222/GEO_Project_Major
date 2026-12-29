@@ -1,14 +1,17 @@
 import { Link } from "react-router-dom";
-import { ArrowRight, BookOpen, Globe, Lightbulb, ListTree, Network, ScanSearch, ShieldCheck } from "lucide-react";
+import { ArrowRight, BarChart3, BookOpen, Globe, Lightbulb, Link2, ListTree, Network, ScanSearch, ShieldCheck, Users } from "lucide-react";
 import { SIGNALS } from "../lib/constants";
 import UrlForm from "../components/UrlForm";
 import { PublicFooter, PublicNav } from "../components/public";
 
-const AREA_ICONS = { structure: ListTree, readability: BookOpen, semantic_relevance: Network, credibility: ShieldCheck };
+const AREA_ICONS = {
+  structure: ListTree, readability: BookOpen, semantic_relevance: Network, credibility: ShieldCheck,
+  factual_density: BarChart3, entity_coverage: Users, citation_quality: Link2,
+};
 
 const STEPS = [
   { icon: Globe, title: "Enter a URL", text: "Paste the address of any public page and, if you like, the topic you want it to be found for." },
-  { icon: ScanSearch, title: "We analyze the content", text: "CITELINE reads the page and scores its structure, readability, semantic relevance and credibility." },
+  { icon: ScanSearch, title: "We analyze the content", text: "CITELINE reads the page and scores its structure, readability, semantic relevance, credibility, factual density, entity coverage and citations." },
   { icon: Lightbulb, title: "Review insights and fixes", text: "See your GEO score, compare against competitors and follow prioritized recommendations." },
 ];
 

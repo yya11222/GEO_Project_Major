@@ -74,9 +74,54 @@ def remove_ad_blocks(soup: BeautifulSoup) -> int:
     return removed_count
 
 
+AUTHORITATIVE_HOSTS = (
+    "wikipedia.org", "who.int", "nih.gov", "doi.org", "arxiv.org", "nature.com",
+    "sciencedirect.com", "ieee.org", "acm.org", "un.org", "worldbank.org", "britannica.com",
+)
+
+
+def is_authoritative(host: str) -> bool:
+    """Heuristic: government, university and well-known reference/research domains."""
+    host = host.lower()
+    if host.endswith((".gov", ".edu")) or ".gov." in host or ".edu." in host or ".ac." in host:
+        return True
+    return any(host == h or host.endswith("." + h) for h in AUTHORITATIVE_HOSTS)
+
+
+def count_links(links, page_domain: str):
+    """Returns (external_links, authoritative_links) for links in the main content."""
+    own = page_domain.lower().split(":")[0].removeprefix("www.")
+    external = authoritative = 0
+    for a in links:
+        href = a.get("href", "")
+        if not href.startswith("http"):
+            continue
+        host = urlparse(href).netloc.lower().split(":")[0].removeprefix("www.")
+        if host and host != own:
+            external += 1
+            authoritative += is_authoritative(host)
+    return external, authoritative
+
+
+def factual_density(text: str) -> float:
+    """Numbers, percentages and statistics per 100 words (the GEO paper found these help)."""
+    words = len(text.split())
+    if not words:
+        return 0.0
+    numbers = re.findall(r"\b\d+(?:[.,]\d+)*%?", text)
+    return round(len(numbers) / words * 100, 2)
+
+
+
 def parse_content(html: str, url: str) -> dict:
     """Extract text, metadata, and structural elements from HTML."""
     soup = BeautifulSoup(html, "html.parser")
+
+    # Detect JSON-LD structured data BEFORE script tags are removed below
+    # (previously this was read after the scripts were gone, so it was always false).
+    json_ld_blocks = soup.find_all(
+        "script", attrs={"type": re.compile(r"application/ld\+json", re.I)}
+    )
 
     # Remove script/style/nav/footer noise before extracting text
     for tag in soup(["script", "style", "nav", "footer", "form", "noscript"]):
@@ -107,7 +152,6 @@ def parse_content(html: str, url: str) -> dict:
     list_items = soup.find_all("li")
     tables = soup.find_all("table")
     links = soup.find_all("a", href=True)
-    json_ld_blocks = soup.find_all("script", attrs={"type": "application/ld+json"})
 
     # Alt text extraction (closes the "what about images" gap --
     # we don't analyze image pixels, but we do capture their alt text,
@@ -117,8 +161,22 @@ def parse_content(html: str, url: str) -> dict:
 
     full_text = " ".join(paragraphs)
 
+    # Many modern sites keep their text in <div>/<span> blocks instead of <p>.
+    # If paragraphs give almost nothing, fall back to the visible text of the
+    # main content area (nav, footer, scripts and ad blocks are already removed).
+    text_source = "paragraphs"
+    if len(full_text.split()) < 150:
+        container = soup.find("main") or soup.find("article") or soup.body
+        if container:
+            fallback = re.sub(r"\s+", " ", container.get_text(" ", strip=True))
+            if len(fallback.split()) > len(full_text.split()):
+                full_text = fallback
+                text_source = "fallback_visible_text"
+
     total_blocks_seen = len(paragraphs) + len(list_items) + ads_removed
     ad_density = round((ads_removed / total_blocks_seen) * 100, 2) if total_blocks_seen else 0.0
+
+    ext_links, auth_links = count_links(links, urlparse(url).netloc)
 
     return {
         "url": url,
@@ -137,6 +195,10 @@ def parse_content(html: str, url: str) -> dict:
         "ad_blocks_removed": ads_removed,
         "ad_density_percent": ad_density,
         "full_text": full_text,
+        "text_source": text_source,
+        "external_links": ext_links,
+        "authoritative_links": auth_links,
+        "factual_density": factual_density(full_text),
         "word_count": len(full_text.split()),
     }
 
@@ -233,12 +295,17 @@ def extract_geo_features(parsed: dict, target_query_info: dict) -> dict:
         "structure_score": structure_score(parsed),
         "has_author_byline": bool(parsed["author"]),
         "has_meta_description": bool(parsed["meta_description"]),
+        "has_structured_data": bool(parsed["has_structured_data"]),
         "ad_density_percent": parsed["ad_density_percent"],
         "ad_blocks_removed": parsed["ad_blocks_removed"],
         "image_alt_coverage_percent": (
             round(100 * parsed["num_images_with_alt"] / parsed["num_images"], 2)
             if parsed["num_images"] else None
         ),
+        "external_links": parsed.get("external_links", 0),
+        "authoritative_links": parsed.get("authoritative_links", 0),
+        "factual_density": parsed.get("factual_density", 0.0),
+        "text_source": parsed.get("text_source", "paragraphs"),
         "top_keywords": keyword_density(text),
         "target_query": target_query_info["target_query"],
         "target_query_source": target_query_info["source"],

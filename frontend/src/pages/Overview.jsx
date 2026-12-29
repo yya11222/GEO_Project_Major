@@ -31,7 +31,7 @@ export function RecentTable({ items, onOpen }) {
         <tbody>
           {items.map((h) => (
             <tr key={h.id}>
-              <td><div className="cell-site"><strong>{h.data.page.title || hostOf(h.data.url)}</strong><span>{hostOf(h.data.url)}</span></div></td>
+              <td><div className="cell-site"><strong>{h.data.page?.title || hostOf(h.data.url)}</strong><span>{hostOf(h.data.url)}</span></div></td>
               <td className="cell-clip">{h.data.target_query || "—"}</td>
               <td className="nowrap">{fmtDate(h.analyzedAt)}</td>
               <td className="num"><Pill tone={scoreTone(h.data.overall_geo_score)}>{fmtScore(h.data.overall_geo_score)}</Pill></td>
@@ -84,7 +84,11 @@ export default function Overview() {
   const fallback = buildObservations(d).slice(0, 3);
   const items = improvements.length ? improvements : fallback;
 
-  let predBadge = <Badge variant="planned">Planned</Badge>, predSub = "The prediction model is not connected yet.";
+  const entityScore = d.signals?.entity_coverage;
+  const factScore = d.signals?.factual_density;
+  const factualTone = Math.min(entityScore ?? 0, factScore ?? 0) >= 70 ? "success" : Math.min(entityScore ?? 0, factScore ?? 0) >= 40 ? "warning" : "error";
+
+  let predBadge = <Badge variant="planned">Unavailable</Badge>, predSub = "No citation prediction is available for this page.";
   if (pred?.status === "loading") { predBadge = <Badge variant="neutral">Checking</Badge>; predSub = "Asking the server for a prediction…"; }
   if (pred?.status === "ok" && typeof pred.result.probability === "number") {
     predBadge = <Badge variant="violet">{Math.round(pred.result.probability * 100)}%</Badge>; predSub = "Predicted chance of being cited.";
@@ -125,13 +129,15 @@ export default function Overview() {
             <StatusRow icon={Sparkles} title="AI recommendations" accent="ai"
               badge={recs.length ? <Badge variant="success">{recs.length} ready</Badge> : <Badge variant="neutral">Not generated</Badge>}
               sub={recs.length ? "Prioritized suggestions are available." : d.recommendations_error ? "Generation failed. Open the recommendations page to retry." : "Turned off for this analysis."} />
-            <StatusRow icon={Boxes} title="Entity coverage" badge={<Badge variant="planned">Planned</Badge>} sub="Not part of this version yet." />
+            <StatusRow icon={Boxes} title="Factual evidence" accent="ok"
+              badge={typeof entityScore === "number" ? <Badge variant={factualTone}>{fmtScore(Math.min(entityScore, factScore ?? entityScore), 0)} / 100</Badge> : <Badge variant="neutral">Not measured</Badge>}
+              sub={typeof entityScore === "number" ? `${fmtScore(p.entity_density ?? d.metrics?.entity_density ?? 0, 2)} entities and ${fmtScore(p.factual_density ?? d.metrics?.factual_density ?? 0, 2)} statistics per 100 words.` : "Re-run the analysis to measure factual signals."} />
           </div>
         </Card>
       </div>
 
       <div className="row-1-2">
-        <Card title="Performance profile" description="Shape of the score across the four areas">
+        <Card title="Performance profile" description="Shape of the score across the seven areas">
           <RadarProfile series={[{ name: "This page", signals: d.signals, color: C.teal }]} />
         </Card>
         <Card title="Score breakdown" aside={<Link className="card-link" to="/report">Details</Link>}>

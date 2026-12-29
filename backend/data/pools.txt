@@ -1,0 +1,300 @@
+#how does search engine optimization work
+https://developers.google.com/search/docs/fundamentals/seo-starter-guide
+https://www.geeksforgeeks.org/blogs/how-does-seo-work/
+https://en.wikipedia.org/wiki/Search_engine_optimization
+https://yoast.com/what-is-seo/
+https://digitalmarketinginstitute.com/blog/what-is-seo
+https://frontdreams.com/insights/how-does-search-engine-optimization-seo-work
+https://searchengineland.com/guide/what-is-seo
+https://webology.io/how-does-seo-work/
+https://www.tasmanic.eu/blog/seo-search-engine-optimization/
+#what is machine learning
+https://www.datacamp.com/blog/what-is-machine-learning?utm_aid=152984014014&utm_loc=9219045-&utm_mtd=-c&utm_kw=
+https://www.ibm.com/think/topics/machine-learning
+https://www.geeksforgeeks.org/machine-learning/introduction-machine-learning/
+https://developers.google.com/machine-learning/intro-to-ml/what-is-ml
+https://hai.stanford.edu/ai-definitions/what-is-machine-learning
+https://www.mckinsey.com/featured-insights/mckinsey-explainers/what-is-machine-learning
+https://royalsociety.org/current-topics/ai-data/what-is-machine-learning/
+https://www.theknowledgeacademy.com/blog/what-is-machine-learning/
+#how to learn python programming
+https://www.python.org/about/gettingstarted/
+https://www.learnpython.org/
+https://www.w3schools.com/python/
+https://www.boot.dev/courses/learn-python-beginners
+https://www.programiz.com/python-programming
+https://www.netacad.com/courses/python-essentials-1?courseLang=en-US
+https://tonybaloney.github.io/posts/learning-python.html
+https://mimo.org/
+#what is rest api
+https://www.redhat.com/en/topics/api/what-is-a-rest-api
+https://www.ibm.com/think/topics/rest-apis
+https://cloud.google.com/discover/what-is-rest-api
+https://www.geeksforgeeks.org/node-js/rest-api-introduction/
+https://www.twilio.com/docs/glossary/what-is-a-rest-api
+https://blog.postman.com/rest-api-examples/
+https://toolsqa.com/rest-assured/what-is-rest-api/
+https://www.synfinitydynamics.com/blogs/what-is-a-rest-api
+#difference between sql and nosql databases
+https://www.geeksforgeeks.org/sql/difference-between-sql-and-nosql/
+https://www.mongodb.com/resources/basics/databases/nosql-explained/nosql-vs-sql
+https://www.ibm.com/think/topics/sql-vs-nosql
+https://aerospike.com/blog/sql-vs-nosql/
+https://www.c-sharpcorner.com/article/difference-between-sql-and-nosql-databases-with-examples
+https://aditya45.medium.com/sql-vs-nosql-a-deep-dive-into-database-architectures-and-tradeoffs-19ae45fb15b9
+https://www.researchgate.net/publication/354508854_Difference_between_SQL_and_NoSQL_Databases
+https://www.integrate.io/blog/the-sql-vs-nosql-difference/
+#what is cloud computing
+https://www.datacamp.com/blog/cloud-service-models?utm_aid=186331388389&utm_loc=9219045-&utm_mtd=-c&utm_kw=
+https://www.pewresearch.org/internet/2008/09/12/use-of-cloud-computing-applications-and-services/
+https://www.azubiafrica.org/understanding-cloud-computing-architecture
+https://azure.microsoft.com/en-us/resources/cloud-computing-dictionary/what-is-cloud-computing
+https://nvlpubs.nist.gov/nistpubs/legacy/sp/nistspecialpublication800-145.pdf
+https://www.nutanix.com/info/cloud-computing
+#how does a neural network learn
+https://learn.microsoft.com/en-us/archive/msdn-magazine/2019/april/artificially-intelligent-how-do-neural-networks-learn
+https://www.ibm.com/think/topics/neural-networks
+https://medium.com/data-science-collective/learn-how-neural-networks-work-68549e0b096f
+https://polytise.com/knowledge/how-neural-networks-learn
+https://www.freecodecamp.org/news/neural-networks-explained-simply-in-python/
+https://outcomeschool.com/blog/neural-network
+https://www.kdnuggets.com/2020/08/how-neural-networks-learn.html
+https://towardsdatascience.com/deep-learning-illustrated-part-2-how-does-a-neural-network-learn-481f70c1b474/
+#what is cybersecurity
+https://www.cisco.com/site/us/en/learn/topics/security/what-is-cybersecurity.html
+https://www.geeksforgeeks.org/cybersecurity/what-is-cyber-security/
+https://www.ibm.com/think/topics/cybersecurity
+https://www.cisa.gov/news-events/news/what-cybersecurity
+https://www.pantherun.com/cybersecurity-2026-why-protecting-data-in-real-time-will-decide-who-survives/?utm_term=
+https://reliaquest.com/
+https://kc7cyber.com/blog/kc7-a-fun-and-hands-on-approach-to-cybersecurity-learning
+https://ischoolonline.berkeley.edu/cybersecurity/what-is-cybersecurity/
+#how to build a website
+https://www.w3schools.com/howto/howto_website.asp
+https://medium.com/@khollobaugh/https-medium-com-khollobaugh-six-steps-to-building-your-website-from-scratch-a713288cc6d
+https://diwashmanilamichhane.com.np/
+https://softbenz.com/services/website-design-in-nepal
+https://www.wix.com/blog/how-to-build-website-from-scratch-guide
+https://developer.mozilla.org/en-US/docs/Learn_web_development/Getting_started/Your_first_website
+https://www.linkedin.com/pulse/how-design-build-your-website-mark-ellaway
+https://www.cira.ca/en/resources/news/domains/build-website-from-scratch/
+#what is data engineering
+https://www.ibm.com/think/topics/data-engineering
+https://www.geeksforgeeks.org/data-engineering/what-is-data-engineering/
+https://en.wikipedia.org/wiki/Data_engineering
+https://medium.com/@TheWuraolah/introduction-to-data-engineering-a-complete-beginners-guide-0b955f5eb50c
+https://www.snowflake.com/en/data-engineering/
+https://blog.pragmaticengineer.com/what-is-data-engineering/
+https://datavidhya.com/blog/what-is-data-engineering/
+https://exadel.com/glossary/data-engineering
+# how much sleep do adults need
+https://www.mayoclinic.org/healthy-lifestyle/adult-health/expert-answers/how-many-hours-of-sleep-are-enough/faq-20057898
+https://pmc.ncbi.nlm.nih.gov/articles/PMC4434546/
+https://www.sleepfoundation.org/how-sleep-works/how-much-sleep-do-we-really-need
+https://www.cdc.gov/sleep/about/index.html
+https://www.baptisthealth.com/blog/family-health/how-much-sleep-do-you-need
+https://www.nhs.uk/every-mind-matters/mental-health-issues/sleep/
+https://www.bupa.co.uk/newsroom/ourviews/how-much-sleep
+https://www.optum.com/en/care/learn/how-many-hours-of-sleep-do-you-need.html
+
+
+# benefits of regular exercise
+https://www.mayoclinic.org/healthy-lifestyle/fitness/in-depth/exercise/art-20048389
+https://www.nhs.uk/live-well/exercise/exercise-health-benefits/
+https://www.who.int/news-room/fact-sheets/detail/physical-activity
+https://medlineplus.gov/benefitsofexercise.html
+https://en.wikipedia.org/wiki/Benefits_of_physical_activity
+https://www.helpguide.org/wellness/fitness/the-mental-health-benefits-of-exercise
+https://fuchsiahomecare.co.uk/the-benefits-of-regular-exercise/
+https://www.healthyuclinics.com/the-benefits-of-regular-exercise/
+
+
+# how to reduce stress
+https://www.mayoclinic.org/healthy-lifestyle/stress-management/in-depth/stress-relievers/art-20047257
+https://www.nhs.uk/mental-health/self-help/guides-tools-and-activities/tips-to-reduce-stress/
+https://my.clevelandclinic.org/health/diseases/11874-stress
+https://www.cdc.gov/mental-health/living-with/index.html
+https://pmc.ncbi.nlm.nih.gov/articles/PMC7349817/
+https://www.mind.org.uk/information-support/types-of-mental-health-problems/stress/managing-stress-and-building-resilience/
+https://www.nhsinform.scot/healthy-living/mental-wellbeing/stress/what-to-do-if-you-are-struggling-with-stress/
+https://www.nhs.uk/mental-health/feelings-symptoms-behaviours/feelings-and-symptoms/stress/
+
+
+# what is a balanced diet
+https://www.healthdirect.gov.au/healthy-living/food-and-nutrition/balanced-diet
+https://www.arthritis-uk.org/information-and-support/living-with-arthritis/health-and-wellbeing/eating-well-with-arthritis/what-is-a-balanced-diet/
+https://www.nhs.uk/live-well/eat-well/how-to-eat-a-balanced-diet/eating-a-balanced-diet/
+https://www.healthline.com/health/balanced-diet
+https://www.who.int/news-room/fact-sheets/detail/healthy-diet
+https://www.medicalnewstoday.com/articles/324093
+https://www.wcrf.org/about-us/news-and-blogs/what-is-a-balanced-diet/
+https://www.spirehealthcare.com/health-hub/specialties/lifestyle-management/what-is-a-healthy-balanced-diet
+
+
+# how does vaccination work
+https://www.cdc.gov/vaccines/basics/explaining-how-vaccines-work.html
+https://www.who.int/news-room/feature-stories/detail/how-do-vaccines-work
+https://www.mayoclinic.org/healthy-lifestyle/adult-health/in-depth/how-vaccines-actually-work-a-simple-guide/art-80010453
+https://royalsociety.org/current-topics/health/vaccines-q-a/what-are-vaccines/
+https://distance.physiology.med.ufl.edu/about/articles/pharmacology/how-do-vaccines-work-a-simple-guide-to-the-immune-system-and-immunization/
+https://vaccineknowledge.ox.ac.uk/how-do-vaccines-work
+https://immunologyexplained.aai.org/topics/vaccines/how-vaccines-work/
+https://www.who.int/news-room/questions-and-answers/item/vaccines-and-immunization-what-is-vaccination
+
+
+# how to save money
+https://bettermoneyhabits.bankofamerica.com/en/saving-budgeting/ways-to-save-money
+https://moneysmart.gov.au/saving/simple-ways-to-save-money
+https://www.icicilife.com/investments/how-to-save-money.html
+https://www.intuit.com/blog/innovative-thinking/financial-tips/start-saving-money/
+https://www.mabs.ie/en/blog/7-tips-to-save-money-reduce-costs/
+https://www.mymoney.gov/saveandinvest
+https://www.quora.com/What-is-the-best-way-to-save-money-why-is-saving-important-and-how-can-you-start-saving-today
+https://americasaves.org/resource-center/insights/54-ways-to-save-money/
+
+
+# what causes climate change
+https://en.wikipedia.org/wiki/Causes_of_climate_change
+https://science.nasa.gov/climate-change/causes/
+https://www.un.org/en/climatechange/science/causes-effects-climate-change
+https://www.greenpeace.org.uk/challenges/climate-change/what-causes-climate-change/
+https://www.greenpeace.org/mena/en/what-causes-climate-change/
+https://www.epa.gov/climatechange-science/causes-climate-change
+https://www.cfr.org/education/learn/resource-collections/understanding-causes-climate-change
+https://www.bbc.co.uk/bitesize/guides/zx234j6/revision/2
+
+
+# how does solar energy work
+https://www.bbc.co.uk/bitesize/articles/zq6bydm
+https://en.wikipedia.org/wiki/Solar_power
+https://www.energy.gov/cmei/systems/how-does-solar-energy-work
+https://www.nzea.gov.au/article/turning-sunlight-electricity-how-does-solar-power-work
+https://www.eia.gov/energyexplained/solar/photovoltaics-and-electricity.php
+https://renewablesassociation.ca/how-solar-works/
+https://palmetto.com/solar/we-break-down-how-solar-energy-works-step-by-step
+https://en.wikipedia.org/wiki/Solar_energy
+
+
+# how to start a small business
+https://www.investopedia.com/articles/pf/08/make-money-in-business.asp
+https://www.salesforce.com/small-business/how-to-start-a-small-business/
+https://business.gov.au/guide/starting?section=Beforeyoustart
+https://www.uschamber.com/co/start/startup/guide-to-starting-a-business
+https://www.usa.gov/start-business
+https://www.adp.com/resources/articles-and-insights/articles/h/how-to-start-a-small-business-a-step-by-step-guide
+https://www.kumarijob.com/blog/career-tips/small-business-ideas-in-nepal
+https://www.riipen.com/blog/5-tips-for-starting-a-small-business-on-a-low-budget
+
+
+# what is renewable energy
+https://www.un.org/en/climatechange/what-is-renewable-energy
+https://en.wikipedia.org/wiki/Renewable_energy
+https://www.ibm.com/think/topics/renewable-energy
+https://www.eia.gov/energyexplained/renewable-sources/
+https://www.enel.com/learning-hub/renewables
+https://climate.selectra.com/en/environment/renewable-energy
+https://www.alliantenergykids.com/renewableenergy/renewableenergyhome
+https://natural-resources.canada.ca/energy-sources/renewable-energy/about-renewable-energy-canada
+#how to become a software engineer
+ https://medium.com/@punnyarthabanerjee/how-to-become-a-software-engineer-4d8f2b922b04
+https://www.edx.org/become/how-to-become-a-software-engineer
+https://www.intuit.com/blog/innovative-thinking/how-to-become-a-software-engineer/
+https://www.geeksforgeeks.org/blogs/how-to-become-a-software-engineer/
+https://www.snhu.edu/about-us/newsroom/stem/how-to-become-a-software-engineer
+https://www.turingcollege.com/blog/how-to-become-a-software-engineer
+https://www.open.edu.au/advice/careers/it-computer-science/software-engineer
+https://www.bachelorsportal.com/articles/3143/how-to-become-a-software-engineer.html
+
+#how to write a good resume
+ https://www.indeed.com/career-advice/resumes-cover-letters/how-to-make-a-resume-with-examples
+https://www.jobbank.gc.ca/findajob/resources/write-good-resume
+https://www.snhu.edu/about-us/newsroom/career/how-to-write-an-effective-resume
+https://www.dgs.ca.gov/OHR/Careers/4How-to-Write-a-Great-Resume
+https://www.careerservices.txst.edu/students-alumni/resources-services/career-guides/resume-guide.html
+https://www.careervillage.org/questions/21006/tips-for-writing-a-good-resume
+
+#how to prepare for a job interview
+https://grow.google/grow-your-career/articles/interview-tips/?srsltid=AY6E961xk06_CuRl1-76fQIPrZ279dk3iL3OnSZydbvxG4qXHBot2xJX 
+https://www.prospects.ac.uk/careers-advice/interview-tips/how-to-prepare-for-an-interview/
+https://online.ou.edu/hub/how-to-prepare-for-a-job-interview/
+https://learnenglish.britishcouncil.org/free-resources/business/business/magazine/job-interviews
+https://www.dol.gov/general/jobs/interview-tips
+https://pmc.ncbi.nlm.nih.gov/articles/PMC5298161/
+https://www.ucas.com/careers-advice/how-to-prepare-for-a-job-interview
+https://www.unsw.edu.au/study/your-future/how-to-prepare-for-a-job-interview
+
+#best way to study for exams 
+https://www.nhs.uk/mental-health/children-and-young-adults/help-for-teenagers-young-adults-and-students/tips-on-preparing-for-exams/ 
+https://learningcenter.unc.edu/tips-and-tools/studying-101-study-smarter-not-harder/
+https://www.topuniversities.com/student-info/health-and-support/exam-preparation-ten-study-tips
+https://oxfordlearning.com/study-tips-for-exams-study-smarter-not-harder/
+https://www.up.ac.za/juniortukkie/study-tips-exam-preparation
+https://www.superprof.com.gh/blog/tips-and-tricks-to-pass-exams/
+https://www.princetonreview.com/college-advice/how-to-study-for-a-test
+https://www.mastersportal.com/articles/3427/study-techniques-for-exams-tips-tricks.html
+
+#what is a bachelor of engineering
+ https://en.wikipedia.org/wiki/Bachelor_of_Engineering
+https://www.bachelorsportal.com/articles/3334/what-is-beng-bachelor-of-engineering.html
+https://www.geeksforgeeks.org/computer-networks/difference-between-b-e-and-b-s-in-engineering/
+https://www.allengineeringschools.com/engineering-careers/article/bachelor-degree-engineering/
+https://www.naukri.com/blog/what-is-bachelor-of-engineering/
+https://www.unsw.edu.au/study/undergraduate/bachelor-of-engineering-honours
+https://www.open.ac.uk/courses/engineering/degrees/bachelor-of-engineering-q65/
+https://erau.edu/degrees/bachelor/engineering
+# how to start freelancing
+https://www.upwork.com/resources/how-to-become-a-freelancer
+https://solowork.co/story/the-right-way-to-start-freelancing
+https://www.investopedia.com/terms/f/freelancer.asp
+https://medium.com/@abraham_2250/what-is-freelance-9-steps-to-successful-freelancing-for-beginners-7bfd27a6dc1f
+https://www.wix.com/blog/what-is-freelancing
+https://gosuperscript.com/news-and-resources/beginners-guide-to-freelancing/
+https://ruul.io/blog/how-to-become-a-freelancer
+https://www.bokio.co.uk/blog/what-to-expect-your-first-year-freelancing/
+
+
+
+# how to learn english fluently
+https://www.bbc.co.uk/learningenglish/hard_course
+https://keithspeakingacademy.com/10-simple-steps-to-becoming-fluent-in-english/
+https://learnenglish.britishcouncil.org/level/improve-your-english-level/how-improve-your-english-speaking
+https://www.ef.com/wwen/blog/language/how-to-learn-english-faster/
+https://oxfordlanguageclub.com/page/blog/how-to-be-fluent-in-english-in-5-steps
+https://tofluency.com/how-to-learn-english/
+https://www.krisamerikos.com/blog/how-to-speak-fluent-english-in-30-days
+https://www.englishpath.com/blog/13-ways-to-learn-english-fast-and-effectively/
+
+
+# what is project management
+https://en.wikipedia.org/wiki/Project_management
+https://www.pmi.org/about/what-is-project-management
+https://www.apm.org.uk/resources/what-is-project-management/
+https://www.snhu.edu/about-us/newsroom/business/what-is-project-management
+https://www.atlassian.com/work-management/project-management
+https://www.geeksforgeeks.org/business-studies/project-management-fundamentals/
+https://www.forbes.com/advisor/business/what-is-project-management/
+https://projectmanagement.ie/blog/what-is-project-management/
+# what skills do employers want
+https://www.prospects.ac.uk/careers-advice/applying-for-jobs/what-skills-do-employers-want/
+https://www.training.nih.gov/oite-careers-blog/top-skills-employers-are-looking-for-in-2025-problem-solving-teamwork-and-communication/
+https://www.bbc.com/news/articles/cn9n9n5p9eqo
+https://www.indeed.com/career-advice/resumes-cover-letters/skills-employers-look-for
+https://www.youthemployment.org.uk/what-do-employers-want-finding-your-skills-and-matching-them-to-jobs/
+https://www.mtcfutureready.org.au/blog/5-skills-that-employers-look-for/
+https://pitman-training.com/advice-hub/careers-advice/top-10-skills-employers-look-for-key-skills-for-your-cv/
+https://oecdskillsandwork.wordpress.com/2016/03/23/what-skills-do-employers-want/
+#how to get a scholarship abroad
+ https://www.scholarships.com/financial-aid/college-scholarships/scholarships-by-type/study-abroad-scholarships 
+https://www.topuniversities.com/student-info/scholarship-advice/scholarships-study-abroad
+https://www.goabroad.com/articles/scholarships-abroad/how-to-apply-for-study-abroad-scholarships-without-wasting-your-time
+https://brive.com/blog/scholarships/scholarship-to-study-abroad/
+https://leapscholar.com/blog/how-to-get-a-study-abroad-scholarship/
+https://doablink.com/blog/how-to-get-a-scholarship-to-study-abroad
+https://www.y-axis.com/scholarship/how-to-get-a-study-abroad-scholarship/
+
+
+
+
+
+
+

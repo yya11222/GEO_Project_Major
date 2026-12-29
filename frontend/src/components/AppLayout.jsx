@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { NavLink, Outlet, useLocation } from "react-router-dom";
-import { BarChart3, History as HistoryIcon, LayoutDashboard, Menu, Plus, Sparkles, Target, Users } from "lucide-react";
+import { BarChart3, History as HistoryIcon, LayoutDashboard, Menu, Plus, Settings as SettingsIcon, Sparkles, Target, Users } from "lucide-react";
 import { useAnalysis } from "../context/AnalysisContext";
 import { fmtDate, hostOf } from "../lib/format";
 import ApiStatus from "./ApiStatus";
@@ -15,6 +15,7 @@ const NAV = [
   { to: "/competitors", label: "Competitor Analysis", icon: Users },
   { to: "/recommendations", label: "AI Recommendations", icon: Sparkles },
   { to: "/history", label: "Analysis History", icon: HistoryIcon },
+  { to: "/settings", label: "Settings", icon: SettingsIcon },
 ];
 
 export default function AppLayout() {

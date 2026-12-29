@@ -1,7 +1,7 @@
 # CITELINE frontend
 
-React + Vite + Recharts + Lucide. Talks to the existing FastAPI backend (`backend/api.py`).
-No login or sign-up: the app is used directly. Reports can be downloaded from the Overview, GEO Analysis and History pages (a standalone HTML file built from the saved analysis; use Print > Save as PDF for a PDF). History has View, Download and Delete actions; Delete asks for confirmation first.
+React + Vite + Recharts + Lucide. Talks to the FastAPI backend (`backend/api.py`).
+No login or sign-up: the app is used directly. Reports can be downloaded from the Overview, GEO Analysis and History pages as a standalone HTML file (use Print > Save as PDF for a PDF). History has View, Download and Delete actions; Delete asks for confirmation first.
 
 ## Run
 
@@ -20,30 +20,49 @@ npm run dev                 # http://localhost:5173
 
 | Experience | Routes |
 |---|---|
-| Public landing page (navy hero, features, how it works, why GEO, product preview, about, CTA, footer) | `/` |
+| Public landing page (navy hero, what every report measures, how it works, CTA, footer) | `/` |
 | Application (dark navy sidebar + light workspace) | `/overview` `/report` (GEO Analysis) `/citation` `/competitors` `/recommendations` `/history` `/settings` |
 
 ## What is connected to the backend
 
 | Page | Source |
 |---|---|
-| Overview, GEO Analysis, Recommendations | `POST /analyze` |
+| Overview, GEO Analysis, Recommendations | `POST /analyze` — 7 factual GEO signals, raw metrics, page facts, model features and AI recommendations |
 | Competitor Analysis | `POST /analyze`, once per page, same topic for all |
-| Analysis History | real `/analyze` results saved in the browser (`localStorage`) |
+| Citation Prediction | `POST /predict` with the saved feature vector; shows probability, SHAP feature contributions and model notes. If the model is unavailable (503) an honest "unavailable" state is shown. |
+| Analysis History | `GET /analyses?include_result=true`, saved to the `analyses` table in Neon PostgreSQL; kept in `localStorage` as an offline fallback. Delete/clear call `DELETE /analyses/...`. |
 | Server status | `GET /health` |
-| Citation Prediction | `POST /predict` is **not in the backend yet**. The UI shows an honest "Planned / not available" state and switches to real results when the endpoint exists. |
 
-Planned and not implemented (shown as "Planned" in the UI): citation probability model, entity coverage, user accounts.
-No numbers are hardcoded. The landing previews show your own latest analysis or an empty layout.
+No numbers are hardcoded. Scores, evidence, probabilities and metrics all come from the API response.
+
+### Signals
+
+`src/lib/constants.js` defines the seven scoring areas shown throughout the UI. `weight` mirrors `DEFAULT_WEIGHTS` in `backend/geo_score.py` (keep both in sync):
+
+| Key | Label | Weight |
+|---|---|---|
+| `structure` | Structure | 0.18 |
+| `semantic_relevance` | Semantic relevance | 0.18 |
+| `factual_density` | Factual density | 0.14 |
+| `entity_coverage` | Entity coverage | 0.12 |
+| `citation_quality` | Citation quality | 0.16 |
+| `credibility` | Credibility | 0.12 |
+| `readability` | Readability | 0.10 |
+
+The backend also sends `weights_used` and `weighted_contributions`, which the UI uses when present.
 
 ### `/predict` contract
 
 ```
-POST /predict   { "url": "...", "target_query": "..." }
-200 OK          { "probability": 0.62,                    // 0..1, required
-                  "model_version": "xgb-2026-01",         // optional
-                  "feature_importance": [                 // optional, signed
-                    { "feature": "semantic_relevance", "contribution": 0.18 } ] }
+POST /predict   { "url": "...", "target_query": "...", "features": { ...14 model features... } }
+                // "features" is optional; without it the server analyzes the URL once
+200 OK          { "probability": 0.62,                    // 0..1
+                  "model_version": "xgboost-20261229-180rows",
+                  "feature_importance": [                 // signed SHAP contributions
+                    { "key": "semantic_relevance", "feature": "Semantic relevance", "contribution": 0.18 } ],
+                  "training_rows": 180,
+                  "metrics": { "accuracy": 0.78, "f1": 0.74, "roc_auc": 0.84, "warnings": [] } }
+503             { "detail": "Citation prediction model is not trained yet. Run: python train_model.py" }
 ```
 
 ## Structure
@@ -51,17 +70,16 @@ POST /predict   { "url": "...", "target_query": "..." }
 ```
 src/
   api/client.js            fetch wrapper and endpoint functions
-  context/                 AnalysisContext (current analysis, history, predictions, settings), ToastContext
-  lib/                     constants (dimensions, weights, project info), colors, format, insights, storage
-  components/              AppLayout (sidebar, topbar, dialog), public (landing nav, footer, previews),
-                           Charts, ScoreRing, SignalList, UrlForm, ui (Card, Badge, states), Brand, ApiStatus
+  context/                 AnalysisContext (current analysis, server + local history, predictions, settings), ToastContext
+  lib/                     constants (dimensions, weights, project info), colors, format, insights, report, storage
+  components/              AppLayout, public, Charts, ScoreRing, SignalList, UrlForm, ui, Brand, ApiStatus, Dialog
   pages/                   Landing, Overview, GeoAnalysis, Citation, Competitors, Recommendations, History, Settings
-  styles/                  tokens.css (design system) > base > components > app (dashboard) > landing
+  styles/                  tokens.css (design system) > base > components > app > landing
 ```
 
 ## Keep in sync with the backend
 
-- `SIGNALS[].weight` in `src/lib/constants.js` mirrors `DEFAULT_WEIGHTS` in `geo_score.py`.
-- `has_structured_data` is always `false` until the JSON-LD bug in `content_collector.py` is fixed.
-- Replace `allow_origins=["*"]` in `api.py` with your frontend address before deploying.
-- Recommendations from the backend contain `recommendation`, `reason`, `priority`. If an `issue` field is ever added, the UI shows it automatically.
+- `SIGNALS[].weight` in `src/lib/constants.js` mirrors `DEFAULT_WEIGHTS` in `backend/geo_score.py`.
+- `SIGNALS[].key` values must match the keys in the API `signals` object.
+- Set `FRONTEND_ORIGINS` on the backend in production instead of leaving CORS at `*`.
+- Recommendations contain `issue`, `recommendation`, `reason`, `priority`; the UI shows all four when present.

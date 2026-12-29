@@ -8,6 +8,7 @@ import Citation from "./pages/Citation";
 import Competitors from "./pages/Competitors";
 import Recommendations from "./pages/Recommendations";
 import History from "./pages/History";
+import Settings from "./pages/Settings";
 
 
 function ScrollManager() {
@@ -35,6 +36,7 @@ export default function App() {
           <Route path="/competitors" element={<Competitors />} />
           <Route path="/recommendations" element={<Recommendations />} />
           <Route path="/history" element={<History />} />
+          <Route path="/settings" element={<Settings />} />
         </Route>
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>

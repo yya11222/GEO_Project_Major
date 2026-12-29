@@ -10,7 +10,7 @@ import Dialog from "../components/Dialog";
 import { TrendChart } from "../components/Charts";
 
 export default function History() {
-  const { history, openEntry, removeEntry, clearHistory } = useAnalysis();
+  const { history, serverHistory, openEntry, removeEntry, clearHistory } = useAnalysis();
   const navigate = useNavigate();
   const toast = useToast();
   const [q, setQ] = useState("");
@@ -36,7 +36,7 @@ export default function History() {
 
   const rows = useMemo(() => {
     const needle = q.trim().toLowerCase();
-    const list = history.filter((h) => !needle || h.data.url.toLowerCase().includes(needle) || (h.data.page.title || "").toLowerCase().includes(needle) || (h.data.target_query || "").toLowerCase().includes(needle));
+    const list = history.filter((h) => !needle || h.data.url.toLowerCase().includes(needle) || (h.data.page?.title || "").toLowerCase().includes(needle) || (h.data.target_query || "").toLowerCase().includes(needle));
     const by = { newest: (a, b) => new Date(b.analyzedAt) - new Date(a.analyzedAt), highest: (a, b) => b.data.overall_geo_score - a.data.overall_geo_score, lowest: (a, b) => a.data.overall_geo_score - b.data.overall_geo_score };
     return [...list].sort(by[sort]);
   }, [history, q, sort]);
@@ -59,7 +59,7 @@ export default function History() {
     <>
       <PageHeader title="Analysis History" description={`${history.length} saved ${history.length === 1 ? "analysis" : "analyses"}`}
         actions={confirmClear ? (
-          <><button className="btn btn-danger btn-sm" onClick={() => { clearHistory(); setConfirmClear(false); }}>Delete all {history.length}</button>
+          <><button className="btn btn-danger btn-sm" onClick={async () => { await clearHistory(); setConfirmClear(false); }}>Delete all {history.length}</button>
             <button className="btn btn-ghost btn-sm" onClick={() => setConfirmClear(false)}>Cancel</button></>
         ) : <button className="btn btn-secondary btn-sm" onClick={() => setConfirmClear(true)}>Clear history</button>} />
 
@@ -85,7 +85,7 @@ export default function History() {
             <tbody>
               {rows.map((h) => (
                 <tr key={h.id}>
-                  <td><div className="cell-site"><strong>{h.data.page.title || hostOf(h.data.url)}</strong><a className="site-url" href={h.data.url} target="_blank" rel="noreferrer">{h.data.url}</a></div></td>
+                  <td><div className="cell-site"><strong>{h.data.page?.title || hostOf(h.data.url)}</strong><a className="site-url" href={h.data.url} target="_blank" rel="noreferrer">{h.data.url}</a></div></td>
                   <td className="num"><Pill tone={scoreTone(h.data.overall_geo_score)}>{fmtScore(h.data.overall_geo_score)}</Pill></td>
                   <td className="nowrap">{fmtDate(h.analyzedAt)}</td>
                   <td className="nowrap actions-cell">
@@ -100,7 +100,11 @@ export default function History() {
           </table>
         </div>
       </Card>
-      <div className="mt"><Callout tone="info">History is saved in this browser only, so it won’t appear on other devices.</Callout></div>
+      <div className="mt"><Callout tone={serverHistory ? "info" : "warn"}>
+        {serverHistory
+          ? "Saved reports are stored in the server database and copied to this browser, so they stay available across devices that use this server."
+          : "The server database is not reachable right now, so new reports are kept in this browser only until the connection is restored."}
+      </Callout></div>
 
       <Dialog open={!!toDelete} onClose={() => setToDelete(null)} title="Delete report" className="confirm">
         <p className="confirm-text">Are you sure you want to permanently delete this analysis report?</p>
