@@ -46,7 +46,7 @@ function StatCard({ icon: Icon, label, value, sub, tone = "" }) {
 }
 
 const START_STEPS = [
-  { icon: ScanSearch, title: "Analyze a page", text: "Enter a public URL and optional topic. CITELINE extracts the content and scores seven GEO signals with visible evidence." },
+  { icon: ScanSearch, title: "Analyze a page", text: "Enter a public URL and optional topic. CITELINE retrieves the passage an answer engine would read and scores five evidence signals with visible evidence." },
   { icon: Target, title: "Read the full report", text: "Review citation probability, discovered competitors, category breakdowns and prioritized recommendations in one place." },
   { icon: Activity, title: "Track progress", text: "Every analysis is saved. Re-run pages over time and watch scores, category averages and trends move." },
 ];

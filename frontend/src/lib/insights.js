@@ -23,39 +23,29 @@ export function buildObservations(d) {
   const p = d.page || {};
   const m = d.metrics || {};
   const out = [];
-  if (!p.headings || p.headings.length === 0)
-    out.push({ tone: "bad", text: "The page has no main headings, so there is no clear outline." });
+  const hasTopic = Boolean((d.target_query || "").trim());
+
+  // Passage-level evidence: what the answer engine actually reads.
+  if (typeof m.answer_relevance === "number" && hasTopic && m.answer_relevance < 45)
+    out.push({ tone: m.answer_relevance < 30 ? "bad" : "warn", text: `The closest passage is only loosely related to the topic (similarity ${m.answer_relevance.toFixed(0)} / 100).` });
+  if (typeof m.passage_statistics === "number" && m.passage_statistics < 1)
+    out.push({ tone: m.passage_statistics === 0 ? "bad" : "warn", text: `The retrieved passage has almost no concrete numbers or statistics (${m.passage_statistics.toFixed(2)} per 100 words).` });
+  if (typeof m.passage_quotations === "number" && m.passage_quotations === 0)
+    out.push({ tone: "warn", text: "The retrieved passage contains no direct quotations." });
+  if (typeof m.passage_citations === "number" && m.passage_citations < 0.5)
+    out.push({ tone: m.passage_citations === 0 ? "bad" : "warn", text: `The retrieved passage cites almost no sources inline (${m.passage_citations.toFixed(2)} per 100 words).` });
+  if (typeof m.passage_readability === "number" && m.passage_readability < 30)
+    out.push({ tone: "warn", text: `The retrieved passage is difficult to read (Flesch Reading Ease ${m.passage_readability.toFixed(1)}).` });
+
+  // Page-level diagnostics (not part of the score).
+  if (p.word_count < 300)
+    out.push({ tone: "warn", text: `The page has only ${p.word_count} words of text.` });
   if (!p.has_author)
-    out.push({ tone: "warn", text: "No author byline was detected." });
-  if (!p.has_meta_description)
-    out.push({ tone: "warn", text: "The page has no meta description." });
+    out.push({ tone: "warn", text: "No author byline was detected on the page." });
   if (p.ad_density_percent >= 15)
     out.push({ tone: "bad", text: `About ${p.ad_density_percent}% of the page looks like ads or promotions.` });
   else if (p.ad_density_percent >= 5)
     out.push({ tone: "warn", text: `About ${p.ad_density_percent}% of the page looks like ads or promotions.` });
-  if (p.word_count < 300)
-    out.push({ tone: "warn", text: `The page has only ${p.word_count} words of text.` });
-
-  const entities = p.entity_density ?? m.entity_density;
-  if (typeof entities === "number" && entities < 1.5)
-    out.push({ tone: entities < 0.5 ? "bad" : "warn", text: `Few named entities were found: about ${entities.toFixed(2)} distinct names per 100 words.` });
-
-  const facts = p.factual_density ?? m.factual_density;
-  if (typeof facts === "number" && facts < 2)
-    out.push({ tone: facts < 1 ? "bad" : "warn", text: `Few concrete facts were found: about ${facts.toFixed(2)} numbers or statistics per 100 words.` });
-
-  const auth = p.authoritative_links ?? m.authoritative_links;
-  const ext = p.external_links ?? m.external_links;
-  if (typeof auth === "number") {
-    if (auth === 0)
-      out.push({ tone: "warn", text: `No authoritative sources are linked from the page body (${ext ?? 0} external links in total).` });
-    else if (auth < 3)
-      out.push({ tone: "warn", text: `Only ${auth} authoritative source${auth === 1 ? " is" : "s are"} linked from the page body.` });
-  }
-
-  const flesch = p.readability_flesch ?? m.readability_flesch;
-  if (typeof flesch === "number" && flesch < 30)
-    out.push({ tone: "warn", text: `The text is difficult to read (Flesch Reading Ease ${flesch.toFixed(1)}).` });
 
   return out;
 }

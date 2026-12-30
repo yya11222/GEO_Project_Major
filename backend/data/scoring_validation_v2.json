@@ -1,0 +1,379 @@
+{
+  "rows": 202,
+  "queries": 30,
+  "cited_share": 0.3119,
+  "univariate": {
+    "answer_relevance": {
+      "roc_auc": 0.5461,
+      "average_precision": 0.3263,
+      "spearman_vs_cited_rate": 0.1168,
+      "pairwise_within_question": 0.6011,
+      "precision_at_3": 0.4286,
+      "hit_at_3": 0.8571
+    },
+    "statistics": {
+      "roc_auc": 0.4538,
+      "average_precision": 0.2911,
+      "spearman_vs_cited_rate": -0.0288,
+      "pairwise_within_question": 0.4084,
+      "precision_at_3": 0.3095,
+      "hit_at_3": 0.6786
+    },
+    "quotations": {
+      "roc_auc": 0.464,
+      "average_precision": 0.3119,
+      "spearman_vs_cited_rate": -0.0674,
+      "pairwise_within_question": 0.458,
+      "precision_at_3": 0.3095,
+      "hit_at_3": 0.7143
+    },
+    "source_citations": {
+      "roc_auc": 0.4937,
+      "average_precision": 0.3064,
+      "spearman_vs_cited_rate": -0.0277,
+      "pairwise_within_question": 0.4943,
+      "precision_at_3": 0.3214,
+      "hit_at_3": 0.75
+    },
+    "readability": {
+      "roc_auc": 0.5592,
+      "average_precision": 0.3581,
+      "spearman_vs_cited_rate": 0.1692,
+      "pairwise_within_question": 0.4695,
+      "precision_at_3": 0.3095,
+      "hit_at_3": 0.7143
+    },
+    "passage_statistics": {
+      "roc_auc": 0.4539,
+      "average_precision": 0.3035,
+      "spearman_vs_cited_rate": -0.0287,
+      "pairwise_within_question": 0.4103,
+      "precision_at_3": 0.3095,
+      "hit_at_3": 0.6786
+    },
+    "passage_quotations": {
+      "roc_auc": 0.464,
+      "average_precision": 0.3119,
+      "spearman_vs_cited_rate": -0.0674,
+      "pairwise_within_question": 0.458,
+      "precision_at_3": 0.3095,
+      "hit_at_3": 0.7143
+    },
+    "passage_citations": {
+      "roc_auc": 0.4935,
+      "average_precision": 0.3064,
+      "spearman_vs_cited_rate": -0.0284,
+      "pairwise_within_question": 0.4943,
+      "precision_at_3": 0.3214,
+      "hit_at_3": 0.75
+    },
+    "passage_readability": {
+      "roc_auc": 0.5586,
+      "average_precision": 0.3581,
+      "spearman_vs_cited_rate": 0.1677,
+      "pairwise_within_question": 0.4695,
+      "precision_at_3": 0.3095,
+      "hit_at_3": 0.7143
+    },
+    "passage_words": {
+      "roc_auc": 0.536,
+      "average_precision": 0.3281,
+      "spearman_vs_cited_rate": 0.2133,
+      "pairwise_within_question": 0.5439,
+      "precision_at_3": 0.3452,
+      "hit_at_3": 0.7857
+    },
+    "passage_query_coverage": {
+      "roc_auc": 0.4951,
+      "average_precision": 0.3096,
+      "spearman_vs_cited_rate": 0.0391,
+      "pairwise_within_question": 0.542,
+      "precision_at_3": 0.369,
+      "hit_at_3": 0.8214
+    },
+    "whole_page_semantic_v1": {
+      "roc_auc": 0.5588,
+      "average_precision": 0.3327,
+      "spearman_vs_cited_rate": 0.1473,
+      "pairwise_within_question": 0.5992,
+      "precision_at_3": 0.4167,
+      "hit_at_3": 0.8929
+    },
+    "structure_score": {
+      "roc_auc": 0.4195,
+      "average_precision": 0.2727,
+      "spearman_vs_cited_rate": -0.1155,
+      "pairwise_within_question": 0.4427,
+      "precision_at_3": 0.2857,
+      "hit_at_3": 0.6429
+    },
+    "credibility": {
+      "roc_auc": 0.4424,
+      "average_precision": 0.2878,
+      "spearman_vs_cited_rate": -0.1368,
+      "pairwise_within_question": 0.4427,
+      "precision_at_3": 0.2857,
+      "hit_at_3": 0.7143
+    },
+    "entity_density": {
+      "roc_auc": 0.4177,
+      "average_precision": 0.2706,
+      "spearman_vs_cited_rate": -0.1067,
+      "pairwise_within_question": 0.4237,
+      "precision_at_3": 0.3095,
+      "hit_at_3": 0.7143
+    },
+    "word_count": {
+      "roc_auc": 0.5453,
+      "average_precision": 0.3375,
+      "spearman_vs_cited_rate": 0.1338,
+      "pairwise_within_question": 0.5573,
+      "precision_at_3": 0.3929,
+      "hit_at_3": 0.7857
+    },
+    "ad_density_percent": {
+      "roc_auc": 0.4899,
+      "average_precision": 0.3061,
+      "spearman_vs_cited_rate": -0.0228,
+      "pairwise_within_question": 0.4847,
+      "precision_at_3": 0.3571,
+      "hit_at_3": 0.7143
+    },
+    "external_links": {
+      "roc_auc": 0.4592,
+      "average_precision": 0.2831,
+      "spearman_vs_cited_rate": -0.0228,
+      "pairwise_within_question": 0.4943,
+      "precision_at_3": 0.3333,
+      "hit_at_3": 0.75
+    },
+    "authoritative_links": {
+      "roc_auc": 0.4289,
+      "average_precision": 0.2847,
+      "spearman_vs_cited_rate": -0.1027,
+      "pairwise_within_question": 0.4599,
+      "precision_at_3": 0.3571,
+      "hit_at_3": 0.75
+    }
+  },
+  "cv": {
+    "answer relevance only": {
+      "mean": {
+        "roc_auc": 0.5411,
+        "average_precision": 0.3204,
+        "spearman_vs_cited_rate": 0.1069,
+        "pairwise_within_question": 0.6011,
+        "precision_at_3": 0.4286,
+        "hit_at_3": 0.8571
+      },
+      "std": {
+        "roc_auc": 0.0031,
+        "average_precision": 0.0038,
+        "spearman_vs_cited_rate": 0.0082,
+        "pairwise_within_question": 0.0,
+        "precision_at_3": 0.0,
+        "hit_at_3": 0.0
+      },
+      "signals": [
+        "answer_relevance"
+      ]
+    },
+    "passage evidence (5 signals)": {
+      "mean": {
+        "roc_auc": 0.5311,
+        "average_precision": 0.3193,
+        "spearman_vs_cited_rate": 0.1142,
+        "pairwise_within_question": 0.5733,
+        "precision_at_3": 0.3786,
+        "hit_at_3": 0.8
+      },
+      "std": {
+        "roc_auc": 0.011,
+        "average_precision": 0.0079,
+        "spearman_vs_cited_rate": 0.0118,
+        "pairwise_within_question": 0.0123,
+        "precision_at_3": 0.0139,
+        "hit_at_3": 0.0398
+      },
+      "signals": [
+        "answer_relevance",
+        "statistics",
+        "quotations",
+        "source_citations",
+        "readability"
+      ]
+    },
+    "relevance + statistics + quotations": {
+      "mean": {
+        "roc_auc": 0.5411,
+        "average_precision": 0.3204,
+        "spearman_vs_cited_rate": 0.1069,
+        "pairwise_within_question": 0.6011,
+        "precision_at_3": 0.4286,
+        "hit_at_3": 0.8571
+      },
+      "std": {
+        "roc_auc": 0.0031,
+        "average_precision": 0.0038,
+        "spearman_vs_cited_rate": 0.0082,
+        "pairwise_within_question": 0.0,
+        "precision_at_3": 0.0,
+        "hit_at_3": 0.0
+      },
+      "signals": [
+        "answer_relevance",
+        "statistics",
+        "quotations"
+      ]
+    },
+    "relevance + source citations": {
+      "mean": {
+        "roc_auc": 0.5327,
+        "average_precision": 0.3155,
+        "spearman_vs_cited_rate": 0.097,
+        "pairwise_within_question": 0.5881,
+        "precision_at_3": 0.4143,
+        "hit_at_3": 0.8178
+      },
+      "std": {
+        "roc_auc": 0.0098,
+        "average_precision": 0.0072,
+        "spearman_vs_cited_rate": 0.0144,
+        "pairwise_within_question": 0.0098,
+        "precision_at_3": 0.0104,
+        "hit_at_3": 0.0297
+      },
+      "signals": [
+        "answer_relevance",
+        "source_citations"
+      ]
+    },
+    "relevance + readability": {
+      "mean": {
+        "roc_auc": 0.54,
+        "average_precision": 0.3242,
+        "spearman_vs_cited_rate": 0.1231,
+        "pairwise_within_question": 0.5886,
+        "precision_at_3": 0.3893,
+        "hit_at_3": 0.825
+      },
+      "std": {
+        "roc_auc": 0.0097,
+        "average_precision": 0.0076,
+        "spearman_vs_cited_rate": 0.0143,
+        "pairwise_within_question": 0.005,
+        "precision_at_3": 0.0076,
+        "hit_at_3": 0.0192
+      },
+      "signals": [
+        "answer_relevance",
+        "readability"
+      ]
+    },
+    "passage evidence + page context": {
+      "mean": {
+        "roc_auc": 0.5043,
+        "average_precision": 0.3043,
+        "spearman_vs_cited_rate": 0.0807,
+        "pairwise_within_question": 0.5409,
+        "precision_at_3": 0.3631,
+        "hit_at_3": 0.7893
+      },
+      "std": {
+        "roc_auc": 0.019,
+        "average_precision": 0.0135,
+        "spearman_vs_cited_rate": 0.0364,
+        "pairwise_within_question": 0.018,
+        "precision_at_3": 0.0187,
+        "hit_at_3": 0.025
+      },
+      "signals": [
+        "answer_relevance",
+        "statistics",
+        "quotations",
+        "source_citations",
+        "readability",
+        "structure_score",
+        "credibility",
+        "entity_density",
+        "word_count",
+        "ad_density_percent",
+        "external_links",
+        "authoritative_links"
+      ]
+    },
+    "page context only (not seen by engine)": {
+      "mean": {
+        "roc_auc": 0.4636,
+        "average_precision": 0.2864,
+        "spearman_vs_cited_rate": -0.0035,
+        "pairwise_within_question": 0.4798,
+        "precision_at_3": 0.3131,
+        "hit_at_3": 0.6857
+      },
+      "std": {
+        "roc_auc": 0.0218,
+        "average_precision": 0.0115,
+        "spearman_vs_cited_rate": 0.0406,
+        "pairwise_within_question": 0.0333,
+        "precision_at_3": 0.0256,
+        "hit_at_3": 0.0525
+      },
+      "signals": [
+        "structure_score",
+        "credibility",
+        "entity_density",
+        "word_count",
+        "ad_density_percent",
+        "external_links",
+        "authoritative_links"
+      ]
+    }
+  },
+  "random_reference": {
+    "roc_auc": 0.5,
+    "average_precision": 0.3119,
+    "spearman_vs_cited_rate": 0.0,
+    "pairwise_within_question": 0.5,
+    "precision_at_3": 0.3491,
+    "hit_at_3": 0.758
+  },
+  "final_weights": {
+    "answer_relevance": 0.7696,
+    "statistics": 0.0,
+    "quotations": 0.0,
+    "source_citations": 0.0,
+    "readability": 0.2304
+  },
+  "in_sample_score_with_final_weights": {
+    "roc_auc": 0.5605,
+    "average_precision": 0.3402,
+    "spearman_vs_cited_rate": 0.1523,
+    "pairwise_within_question": 0.5954,
+    "precision_at_3": 0.381,
+    "hit_at_3": 0.8214
+  },
+  "signals": [
+    "answer_relevance",
+    "statistics",
+    "quotations",
+    "source_citations",
+    "readability"
+  ],
+  "weights": {
+    "answer_relevance": 0.7696,
+    "statistics": 0.0,
+    "quotations": 0.0,
+    "source_citations": 0.0,
+    "readability": 0.2304
+  },
+  "intercept": -2.0747,
+  "raw_coefficients": {
+    "answer_relevance": 0.0254,
+    "statistics": 0.0,
+    "quotations": 0.0,
+    "source_citations": 0.0,
+    "readability": 0.0076
+  },
+  "l2": 0.5
+}

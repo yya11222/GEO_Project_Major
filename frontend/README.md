@@ -39,7 +39,7 @@ Legacy aliases: `/overview` redirects to `/dashboard`; `/citation` and `/recomme
 
 | Feature | Source |
 |---|---|
-| New analysis, GEO Report | `POST /analyze` — 7 factual GEO signals, raw metrics, page facts, model features, recommendations, inline `citation_prediction` and `competitors` discovery result |
+| New analysis, GEO Report | `POST /analyze` - 5 passage-evidence GEO signals, the retrieved `evidence_passage`, raw metrics, page diagnostics, model features, recommendations, inline `citation_prediction` and `competitors` discovery result |
 | Citation Prediction | Uses the inline `citation_prediction` from `/analyze`; for legacy saved reports without one it calls `POST /predict` with the saved feature vector. Shows probability, SHAP feature contributions, model metrics and the weak-signal caveat. If the model is unavailable (503) an honest "unavailable" state is shown. |
 | Competitor discovery | Inline `competitors` from `/analyze` in the report; `POST /competitors/discover` on the Competitor Analysis page (with prefill from saved analyses) |
 | Competitor comparison | `POST /compare` with the selected URLs and the same topic; see `components/CompetitorPanel.jsx` |
@@ -50,19 +50,17 @@ No numbers are hardcoded. Scores, evidence, probabilities, competitor candidates
 
 ### Signals
 
-`src/lib/constants.js` defines the seven scoring areas shown throughout the UI. `weight` mirrors `DEFAULT_WEIGHTS` in `backend/geo_score.py` (keep both in sync):
+`src/lib/constants.js` defines the five passage-evidence areas shown throughout the UI. `weight` mirrors `DEFAULT_WEIGHTS` in `backend/geo_score.py` (keep both in sync after every `validate_geo_v2.py` run):
 
-| Key | Label | Weight |
-|---|---|---|
-| `structure` | Structure | 0.18 |
-| `semantic_relevance` | Semantic relevance | 0.18 |
-| `factual_density` | Factual density | 0.14 |
-| `entity_coverage` | Entity coverage | 0.12 |
-| `citation_quality` | Citation quality | 0.16 |
-| `credibility` | Credibility | 0.12 |
-| `readability` | Readability | 0.10 |
+| Key | Label | Weight | Note |
+|---|---|---|---|
+| `answer_relevance` | Answer relevance | 0.7696 | SBERT similarity, query vs retrieved passage |
+| `readability` | Readability | 0.2304 | Flesch Reading Ease of the passage |
+| `statistics` | Statistics | 0.0000 | Published evidence (GEO paper), zero weight in our 202-pair fit |
+| `quotations` | Quotations | 0.0000 | Published evidence (GEO paper, CC-GSEO-Bench), zero weight in our 202-pair fit |
+| `source_citations` | Source citations | 0.0000 | Published evidence (GEO paper, GEO-16), zero weight in our 202-pair fit |
 
-The backend also sends `weights_used` and `weighted_contributions`, which the UI uses when present.
+The backend also sends `weights_used` and `weighted_contributions`, which the UI uses when present, plus `evidence_passage` (the retrieved passage text and its retrieval stats) and `signal_references`.
 
 ### API contracts the UI relies on
 
@@ -71,8 +69,8 @@ POST /analyze   { "url": "...", "keyword": "...", "with_recommendations": true,
                   "with_competitors": true, "save": true }
 200 OK          { ...GEO analysis..., "id": 30, "created_at": "...",
                   "citation_prediction": { "probability": 0.02, "model_version": "...",
-                    "feature_importance": [{ "key": "semantic_relevance", "feature": "Semantic relevance", "contribution": 0.18 }],
-                    "training_rows": 192, "metrics": { "accuracy": 0.74, "f1": 0.22, "roc_auc": 0.60, "warnings": [] } },
+                    "feature_importance": [{ "key": "answer_relevance", "feature": "Answer relevance (best passage)", "contribution": 0.18 }],
+                    "training_rows": 202, "metrics": { "accuracy": 0.718, "f1": 0.436, "roc_auc": 0.656, "warnings": [] } },
                   "citation_prediction_error": null,
                   "competitors": { "status": "ok|empty|unavailable", "topic": "...", "provider": "searxng",
                     "instance": "https://searxng.world", "candidates": [{ "position": 1, "title": "...", "url": "...", "domain": "...", "snippet": "..." }],
@@ -80,7 +78,7 @@ POST /analyze   { "url": "...", "keyword": "...", "with_recommendations": true,
                   "competitors_skipped": false,
                   "recommendations_source": "gemini|rule_based", "persistence_error": null }
 
-POST /predict   { "url": "...", "target_query": "...", "features": { ...14 model features... } }
+POST /predict   { "url": "...", "target_query": "...", "features": { ...15 model features... } }
                 // "features" is optional; without it the server analyzes the URL once
 503             { "detail": "Citation prediction model is not trained yet. Run: python train_model.py" }
 

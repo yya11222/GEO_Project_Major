@@ -33,3 +33,4 @@ backend/data/quality_report.json
 backend/data/*.log
 backend/data/geo.db
 backend/geo_report.html
+backend/data/labels_cache_v2.json

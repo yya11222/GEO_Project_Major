@@ -1,15 +1,15 @@
 """
 GEO System - AI Recommendation Engine (Sprint 5)
 ----------------------------------------------------
-Takes a GEO score breakdown (from geo_score.py) and generates
-specific, actionable recommendations using an LLM (Gemini).
+Takes a GEO v2 score breakdown (from geo_score.py) and generates specific,
+actionable recommendations using an LLM (Gemini).
 
-The LLM receives the documented GEO evaluation results: readability,
-semantic relevance, entity coverage, factual density, content structure,
-citation quality and credibility, plus the raw measurements behind them.
-If the LLM is unavailable (missing key, quota, network error) a factual
-rule-based fallback produces recommendations from the same measurements
-so the report is never left without guidance.
+The GEO score is measured on the passage an answer engine retrieves for the
+target query: answer relevance, statistics, quotations, inline source
+citations and readability. The LLM receives those scores, the raw measurements
+behind them and the retrieved passage. If the LLM is unavailable (missing key,
+quota, network error) a factual rule-based fallback produces recommendations
+from the same measurements so the report is never left without guidance.
 
 Setup:
     pip install google-generativeai python-dotenv
@@ -32,18 +32,16 @@ API_KEY = os.getenv("GEMINI_API_KEY")
 DEFAULT_MODEL = "gemini-3.6-flash"
 
 SIGNAL_LABELS = {
-    "structure": "Content structure",
-    "semantic_relevance": "Semantic relevance",
-    "citation_quality": "Citation quality",
-    "factual_density": "Factual density",
-    "entity_coverage": "Entity coverage",
-    "credibility": "Credibility",
-    "readability": "Readability",
+    "answer_relevance": "Answer relevance (best passage)",
+    "statistics": "Statistics in the passage",
+    "quotations": "Quotations in the passage",
+    "source_citations": "Inline source citations in the passage",
+    "readability": "Readability (Flesch)",
 }
 
 
 def build_prompt(geo_result: dict, content_snippet: str) -> str:
-    """Constructs a focused prompt with the actual numbers and page context."""
+    """Constructs a focused prompt with the actual numbers and the retrieved passage."""
     signals = geo_result["signals"]
     weakest = geo_result["weakest_signal"]
     raw = geo_result.get("raw_metrics", {})
@@ -61,24 +59,22 @@ URL: {geo_result['url']}
 Target query it's being evaluated against: "{geo_result['target_query']}"
 Overall GEO Score: {geo_result['overall_geo_score']} / 100
 
-Individual signal scores (0-100 scale):
+Individual signal scores (0-100 scale), measured on the passage an answer engine retrieves for the query:
 {signal_lines}
 
 Raw measurements behind those scores:
-- Flesch Reading Ease: {raw.get('readability_flesch')}
-- Semantic similarity (SBERT cosine x 100): {raw.get('semantic_relevance')}
-- Entity density: {raw.get('entity_density')} named entities per 100 words
-- Factual density: {raw.get('factual_density')} numbers/statistics per 100 words
-- Authoritative links found: {raw.get('authoritative_links')}
-- External links found: {raw.get('external_links')}
-- Credibility score: {raw.get('credibility')} / 100
+- SBERT similarity between the query and the retrieved passage (x100): {raw.get('answer_relevance')}
+- Numbers / statistics in the passage: {raw.get('passage_statistics')} per 100 words
+- Quoted statements in the passage: {raw.get('passage_quotations')} per 100 words
+- Inline source citations in the passage: {raw.get('passage_citations')} per 100 words
+- Flesch Reading Ease of the passage: {raw.get('passage_readability')}
 
 The weakest signal is: {weakest}
 
-A short excerpt of the actual page content:
+The passage the answer engine sees for this query:
 \"\"\"{content_snippet}\"\"\"
 
-Based on this, provide exactly 4 specific, actionable recommendations to improve this page's GEO score, prioritized by impact. Focus especially on fixing the weakest signal ({weakest}) first. For each recommendation, give a one-sentence explanation of WHY it helps with AI citation specifically, not generic SEO advice. Also state the concrete issue you found on the page.
+Based on this, provide exactly 4 specific, actionable recommendations to improve this page's GEO score, prioritized by impact. Focus especially on fixing the weakest signal ({weakest}) first. For each recommendation, give a one-sentence explanation of WHY it helps with AI citation specifically, not generic SEO advice. Also state the concrete issue you found in the passage.
 
 Respond ONLY with a JSON array in this exact format, no other text:
 [
@@ -132,9 +128,9 @@ def get_recommendations(geo_result: dict, content_snippet: str) -> list:
 
 def fallback_recommendations(geo_result: dict) -> list:
     """
-    Factual recommendations derived directly from the measured signals and
-    raw metrics. Used when the LLM call is unavailable so the user still gets
-    concrete, truthful guidance.
+    Factual recommendations derived directly from the measured passage signals.
+    Used when the LLM call is unavailable so the user still gets concrete,
+    truthful guidance.
     """
     signals = geo_result.get("signals", {})
     raw = geo_result.get("raw_metrics", {})
@@ -155,46 +151,34 @@ def fallback_recommendations(geo_result: dict) -> list:
             })
 
     add_if_low(
-        "factual_density",
-        f"The page contains about {raw.get('factual_density', 0)} numbers or statistics per 100 words.",
-        "Add concrete figures, percentages, dates or research findings that support the main claims, and cite where each number comes from.",
-        "AI answer engines prefer passages with verifiable statistics because they are easier to quote accurately.",
+        "answer_relevance",
+        f"The passage that best matches the query scores {signals.get('answer_relevance', 0)} / 100 for semantic relevance to the question.",
+        "Add a short passage that answers the target question directly, using the question's own terms, and put it near the top of the page.",
+        "Retrieval picks the passage an answer engine reads. In our passage-level test, relevance to the query was the signal most closely tied to being cited.",
     )
     add_if_low(
-        "entity_coverage",
-        f"The page mentions about {raw.get('entity_density', 0)} distinct named entities per 100 words.",
-        "Name the specific people, organisations, products, places and standards relevant to the topic instead of using generic descriptions.",
-        "Named entities help an LLM connect the page to the entities in a user's question and attribute facts correctly.",
+        "statistics",
+        f"The passage contains {raw.get('passage_statistics', 0)} numbers or statistics per 100 words.",
+        "Add concrete figures, percentages, dates or measured findings to the passage and say where each number comes from.",
+        "Adding statistics raised AI visibility by 30-40% in the GEO benchmark (Aggarwal et al., KDD 2024) and gives answer engines verifiable facts to quote.",
     )
     add_if_low(
-        "citation_quality",
-        f"The page body has {raw.get('authoritative_links', 0)} authoritative and {raw.get('external_links', 0)} external links.",
-        "Link claims to authoritative primary sources such as government, academic, standards or recognised research sites.",
-        "Outbound citations make a page more trustworthy and give an answer engine an easy way to verify the source.",
+        "quotations",
+        f"The passage contains {raw.get('passage_quotations', 0)} direct quotations per 100 words.",
+        "Include short, clearly attributed quotes from named experts, documents or studies in the passage.",
+        "Quotation addition was one of the highest-impact methods in the GEO benchmark (Aggarwal et al., KDD 2024), and 'More Quotes' was the strongest strategy in CC-GSEO-Bench (Chen et al., 2025).",
     )
     add_if_low(
-        "semantic_relevance",
-        f"Semantic similarity between the page and the target query is {signals.get('semantic_relevance', 0)} / 100.",
-        "Answer the target question directly in the opening paragraph and use the topic's natural terminology throughout the page.",
-        "A close semantic match to the query increases the chance that the passage is retrieved and quoted.",
-    )
-    add_if_low(
-        "credibility",
-        f"The credibility score is {signals.get('credibility', 0)} / 100 based on author, description, structured data and ad density.",
-        "Add an author byline, a clear meta description and schema.org structured data, and reduce promotional blocks.",
-        "These trust signals help both readers and AI systems identify the page as an authoritative source.",
-    )
-    add_if_low(
-        "structure",
-        f"The content structure score is {signals.get('structure', 0)} / 100.",
-        "Organise the page with a clear H1, descriptive H2/H3 headings, short paragraphs, lists and descriptive image alt text.",
-        "Well-structured pages are easier for an LLM to split into passages and attribute to the right section.",
+        "source_citations",
+        f"The passage contains {raw.get('passage_citations', 0)} inline source references per 100 words.",
+        "Cite specific claims in the passage inline (named study, report, author-year or numbered reference) instead of leaving them unattributed.",
+        "Citing sources was one of the top-performing GEO methods in the GEO benchmark (Aggarwal et al., KDD 2024) and is part of the Evidence & Citations pillar of GEO-16 (Kumar & Palkhouski, 2025).",
     )
     add_if_low(
         "readability",
-        f"The Flesch Reading Ease score is {raw.get('readability_flesch', 0)}.",
-        "Use shorter sentences and common words to make the key points easier to read and summarise.",
-        "Clear, readable passages are easier for an answer engine to quote without losing meaning.",
+        f"The Flesch Reading Ease score of the passage is {raw.get('passage_readability', 0)}.",
+        "Shorten long sentences and replace rare words so the passage is easy to read and easy for a model to paraphrase.",
+        "Fluency optimization improved AI visibility in the GEO benchmark, and clear passages are less likely to be misquoted when summarised.",
     )
 
     recs.sort(key=lambda r: r["_score"])
@@ -202,20 +186,17 @@ def fallback_recommendations(geo_result: dict) -> list:
         r.pop("_score", None)
     if not recs:
         return [{
-            "issue": "All measured GEO signals are currently above 70 / 100.",
-            "recommendation": "Maintain the current structure, freshness of statistics and source quality, and re-check the page after significant content changes.",
-            "reason": "Consistent, well-cited content keeps the page citation-ready as AI answer engines update their indexes.",
+            "issue": "All measured passage signals are currently above 70 / 100.",
+            "recommendation": "Keep the answering passage direct and up to date, refresh statistics and sources, and re-check the page after significant content changes.",
+            "reason": "A relevant, well-evidenced passage keeps the page citation-ready as AI answer engines update their indexes.",
             "priority": "low",
         }]
     return recs[:5]
 
 
 def analyze_and_recommend(url: str, keyword: str = "") -> dict:
-    from content_collector import analyze_url
-
     geo_result = score_url(url, keyword)
-    full_result = analyze_url(url, keyword)
-    snippet = full_result["full_text"][:800]
+    snippet = (geo_result.get("evidence_passage") or {}).get("passage", "")
 
     try:
         recommendations = get_recommendations(geo_result, snippet)

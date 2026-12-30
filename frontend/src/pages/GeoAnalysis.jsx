@@ -23,46 +23,36 @@ const REPORT_NAV = [
   { id: "recommendations", label: "Recommendations" },
 ];
 
-/** Measured evidence behind each signal. Thresholds are presentation heuristics only. */
+/** Measured evidence behind each passage signal. Thresholds are presentation heuristics only. */
 function evidence(key, d) {
-  const p = d.page || {};
   const m = d.metrics || {};
-  const ads = p.ad_density_percent ?? 0;
-  const entities = p.entity_density ?? m.entity_density ?? 0;
-  const facts = p.factual_density ?? m.factual_density ?? 0;
-  const auth = p.authoritative_links ?? m.authoritative_links ?? 0;
-  const ext = p.external_links ?? m.external_links ?? 0;
-  const flesch = p.readability_flesch ?? m.readability_flesch ?? 0;
-  if (key === "structure") return [
-    { ok: (p.headings || []).length > 0, label: p.headings?.length ? `${p.headings.length} headings found` : "No main headings found" },
-    { ok: p.has_structured_data, label: p.has_structured_data ? "Structured data detected" : "No structured data detected" },
-    { ok: (p.ad_density_percent ?? 0) < 5, label: `Ads and promotions: ${ads}%` },
-  ];
-  if (key === "semantic_relevance") return [
+  const ep = d.evidence_passage || {};
+  const stats = m.passage_statistics ?? 0;
+  const quotes = m.passage_quotations ?? 0;
+  const cites = m.passage_citations ?? 0;
+  const flesch = m.passage_readability ?? 0;
+  const words = m.passage_words ?? ep.n_passages ?? 0;
+  const sim = m.answer_relevance ?? d.signals?.answer_relevance ?? 0;
+  if (key === "answer_relevance") return [
     { ok: null, label: `Topic: "${d.target_query || "not specified"}"` },
-    { ok: (d.signals.semantic_relevance ?? 0) >= 50, label: `SBERT similarity: ${fmtScore(m.semantic_relevance ?? d.signals.semantic_relevance)} / 100` },
+    { ok: sim >= 50, label: `SBERT similarity, query vs retrieved passage: ${fmtScore(sim)} / 100` },
+    { ok: null, label: `${ep.n_passages ?? m.n_passages ?? 1} overlapping passages considered` },
   ];
-  if (key === "factual_density") return [
-    { ok: facts >= 2.5, label: `${fmtScore(facts, 2)} numbers or statistics per 100 words` },
-    { ok: facts > 0, label: facts > 0 ? "Concrete figures are present" : "No concrete figures found" },
+  if (key === "statistics") return [
+    { ok: stats >= 3, label: `${fmtScore(stats, 2)} numbers or statistics per 100 words` },
+    { ok: stats > 0, label: stats > 0 ? "Concrete figures are present in the passage" : "No concrete figures found in the passage" },
   ];
-  if (key === "entity_coverage") return [
-    { ok: entities >= 2, label: `${fmtScore(entities, 2)} distinct named entities per 100 words` },
-    { ok: entities > 0, label: entities > 0 ? "Named people, places or organisations found" : "No named entities found" },
+  if (key === "quotations") return [
+    { ok: quotes >= 1, label: `${fmtScore(quotes, 2)} direct quotations per 100 words` },
+    { ok: quotes > 0, label: quotes > 0 ? "Quoted statements found in the passage" : "No quoted statements found in the passage" },
   ];
-  if (key === "citation_quality") return [
-    { ok: auth >= 3, label: `${auth} authoritative source${auth === 1 ? "" : "s"} linked` },
-    { ok: ext >= 5, label: `${ext} external link${ext === 1 ? "" : "s"} in the body` },
-  ];
-  if (key === "readability") return [
-    { ok: flesch >= 30, label: `Flesch Reading Ease ${fmtScore(flesch)}` },
-    { ok: (p.word_count ?? 0) >= 300, label: `${(p.word_count ?? 0).toLocaleString()} words of text` },
+  if (key === "source_citations") return [
+    { ok: cites >= 1, label: `${fmtScore(cites, 2)} inline source references per 100 words` },
+    { ok: cites > 0, label: cites > 0 ? "Named sources, studies or references found inline" : "No inline source references found" },
   ];
   return [
-    { ok: p.has_author, label: p.has_author ? "Author byline detected" : "No author byline" },
-    { ok: p.has_meta_description, label: p.has_meta_description ? "Meta description present" : "No meta description" },
-    { ok: p.has_structured_data, label: p.has_structured_data ? "Structured data detected" : "No structured data detected" },
-    { ok: ads < 5, label: `Ads and promotions: ${ads}%` },
+    { ok: flesch >= 30, label: `Flesch Reading Ease of the passage: ${fmtScore(flesch)}` },
+    { ok: words >= 40, label: `${words} words in the retrieved passage` },
   ];
 }
 
@@ -84,9 +74,9 @@ export default function GeoAnalysis() {
   const m = d.metrics || {};
   const total = totalPoints(d);
   const obs = buildObservations(d);
-  const hasFactual = typeof (p.entity_density ?? m.entity_density) === "number";
+  const ep = d.evidence_passage || {};
+  const hasPassage = typeof ep.text === "string" && ep.text.length > 0;
   const entities = p.entity_density ?? m.entity_density;
-  const facts = p.factual_density ?? m.factual_density;
   const authLinks = p.authoritative_links ?? m.authoritative_links;
   const extLinks = p.external_links ?? m.external_links;
 
@@ -117,7 +107,7 @@ export default function GeoAnalysis() {
             <p className="score-sum">{buildSummary(d)}</p>
           </div>
         </Card>
-        <Card title="What makes up your score" description="Each measured area is scored 0–100, then weighted">
+        <Card title="What makes up your score" description="Each measured area is scored 0–100, then weighted by the fitted model">
           <ContributionBar signals={d.signals} weights={d.weights_used} />
           <div className="table-wrap">
             <table className="table">
@@ -142,7 +132,7 @@ export default function GeoAnalysis() {
         </Card>
       </div>
 
-      <h2 className="section-title" id="areas">The seven scoring areas</h2>
+      <h2 className="section-title" id="areas">The five scoring areas</h2>
       <div className="row-2">
         {SIGNALS.map((s, i) => {
           const v = d.signals?.[s.key];
@@ -171,9 +161,9 @@ export default function GeoAnalysis() {
         })}
       </div>
 
-      {typeof d.weights_used?.factual_density === "number" && (
+      {typeof d.weights_used?.statistics === "number" && (
         <p className="small muted" style={{ marginTop: 10 }}>
-          The measured signals are normalized to 0–100 using fixed saturation points (for example 4 named entities per 100 words and 5 statistics per 100 words earn full marks), then combined with the weights shown above.
+          All five signals are measured on the passage an answer engine would retrieve for the topic. Densities are converted to 0–100 with fixed saturation points (5 statistics, 2 quotations and 2 inline source references per 100 words earn full marks). The weights were fitted by non-negative logistic regression on 202 passage-level Gemini citation labels (30 questions) and validated with question-grouped cross-validation. Only answer relevance and readability kept a positive weight; statistics, quotations and source citations were fitted to zero — published GEO experiments support them, but in our own data they did not separate cited from uncited pages, so they are shown as evidence and still drive recommendations without moving the score. Even with the fitted weights the score is a modest signal (in-sample ROC AUC 0.56; honest cross-validated 0.53–0.54, where 0.50 is chance), not a guarantee of citation. Full method and numbers: docs/EVIDENCE.md.
         </p>
       )}
 
@@ -183,22 +173,33 @@ export default function GeoAnalysis() {
         </Card>
         <div className="stack">
           <Card title="Performance profile"><RadarProfile series={[{ name: hostOf(d.url), signals: d.signals, color: C.teal }]} height={250} /></Card>
-          <Card title="Factual evidence" description="What the factual signals measured on this page">
-            {hasFactual ? (
+          <Card title="Evidence in the retrieved passage" description="What the five scored signals measured on the passage">
+            {hasPassage ? (
               <table className="table kv">
                 <tbody>
-                  <tr><td>Named entities</td><td className="num">{fmtScore(entities, 2)} per 100 words</td></tr>
-                  <tr><td>Numbers &amp; statistics</td><td className="num">{fmtScore(facts, 2)} per 100 words</td></tr>
-                  <tr><td>Authoritative links</td><td className="num">{authLinks ?? 0}</td></tr>
-                  <tr><td>Other external links</td><td className="num">{extLinks ?? 0}</td></tr>
+                  <tr><td>Answer similarity</td><td className="num">{fmtScore(m.answer_relevance)} / 100</td></tr>
+                  <tr><td>Numbers &amp; statistics</td><td className="num">{fmtScore(m.passage_statistics, 2)} per 100 words</td></tr>
+                  <tr><td>Quotations</td><td className="num">{fmtScore(m.passage_quotations, 2)} per 100 words</td></tr>
+                  <tr><td>Inline source citations</td><td className="num">{fmtScore(m.passage_citations, 2)} per 100 words</td></tr>
+                  <tr><td>Passage readability (Flesch)</td><td className="num">{fmtScore(m.passage_readability)}</td></tr>
+                  <tr><td>Passage length</td><td className="num">{m.passage_words ?? 0} words</td></tr>
                 </tbody>
               </table>
             ) : (
-              <div className="planned-note"><Boxes size={20} aria-hidden="true" /><p>This report was created before factual evidence was measured, so those values are not available for it. Re-run the analysis to collect them.</p></div>
+              <div className="planned-note"><Boxes size={20} aria-hidden="true" /><p>This report was created before passage evidence was measured, so those values are not available for it. Re-run the analysis to collect them.</p></div>
             )}
           </Card>
         </div>
       </div>
+
+      {hasPassage && (
+        <Card title="Retrieved passage" description="The part of the page an answer engine is most likely to read for this topic" className="mt">
+          <blockquote style={{ margin: 0, padding: "12px 16px", borderLeft: "3px solid var(--line, #E4E8F1)", background: "rgba(127,127,127,0.04)", overflowWrap: "anywhere" }}>{ep.text}</blockquote>
+          <p className="small muted" style={{ marginTop: 10 }}>
+            {ep.n_passages ?? 1} overlapping passages were compared with the topic using SBERT. Statistics, quotations, source citations and readability are measured on this passage, not on the whole page.
+          </p>
+        </Card>
+      )}
 
       <div className="row-2 mt">
         <Card title="Identified weaknesses">
@@ -216,10 +217,10 @@ export default function GeoAnalysis() {
               <tr><td>Meta description</td><td>{p.has_meta_description ? "Present" : "Missing"}</td></tr>
               <tr><td>Structured data</td><td>{p.has_structured_data ? "Detected" : "Not detected"}</td></tr>
               <tr><td>Ads and promotions</td><td>{p.ad_density_percent ?? 0}%</td></tr>
-              <tr><td>Flesch Reading Ease</td><td>{fmtScore(p.readability_flesch ?? m.readability_flesch)}</td></tr>
+              <tr><td>Whole-page Flesch Reading Ease</td><td>{fmtScore(p.readability_flesch ?? m.readability_flesch)}</td></tr>
               <tr><td>Named entities / 100 words</td><td>{typeof entities === "number" ? fmtScore(entities, 2) : "Not measured"}</td></tr>
-              <tr><td>Statistics / 100 words</td><td>{typeof facts === "number" ? fmtScore(facts, 2) : "Not measured"}</td></tr>
               <tr><td>Authoritative / external links</td><td>{typeof authLinks === "number" ? `${authLinks} / ${extLinks ?? 0}` : "Not measured"}</td></tr>
+              <tr><td>Page trust diagnostics</td><td>{[p.has_author && "author", p.has_structured_data && "structured data", (p.ad_density_percent ?? 0) < 5 && "low ads"].filter(Boolean).join(", ") || "None detected"}</td></tr>
             </tbody>
           </table>
         </Card>

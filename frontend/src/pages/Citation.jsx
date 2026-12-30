@@ -8,35 +8,37 @@ import { Badge, Callout, Card, EmptyState, PageHeader, Spinner } from "../compon
 import { FeatureImportanceChart } from "../components/Charts";
 
 const FEATURE_LABELS = {
-  structure_score: "Content structure",
-  readability_flesch: "Readability (Flesch)",
-  semantic_relevance: "Semantic relevance",
-  credibility: "Credibility",
+  answer_relevance: "Answer relevance (best passage)",
+  passage_statistics: "Passage statistics",
+  passage_quotations: "Passage quotations",
+  passage_citations: "Passage source citations",
+  passage_readability: "Passage readability (Flesch)",
+  passage_words: "Passage length (words)",
+  structure_score: "Page structure",
+  credibility: "Page trust signals",
   ad_density_percent: "Ad density",
-  word_count: "Word count",
+  word_count: "Page word count",
   has_author: "Author byline",
-  has_meta_description: "Meta description",
   has_structured_data: "Structured data",
-  image_alt_coverage_percent: "Image alt coverage",
-  entity_density: "Entity density",
-  factual_density: "Factual density",
-  external_links: "External links",
-  authoritative_links: "Authoritative links",
+  entity_density: "Entity density (page)",
+  external_links: "External links (page)",
+  authoritative_links: "Authoritative links (page)",
 };
 
 const FEATURE_FORMAT = {
-  readability_flesch: (v) => fmtScore(v),
-  semantic_relevance: (v) => fmtScore(v),
-  credibility: (v) => fmtScore(v),
+  answer_relevance: (v) => `${fmtScore(v)} / 100`,
+  passage_statistics: (v) => `${fmtScore(v, 2)} per 100 words`,
+  passage_quotations: (v) => `${fmtScore(v, 2)} per 100 words`,
+  passage_citations: (v) => `${fmtScore(v, 2)} per 100 words`,
+  passage_readability: (v) => fmtScore(v),
+  passage_words: (v) => Number(v).toLocaleString(),
   structure_score: (v) => fmtScore(v),
+  credibility: (v) => fmtScore(v),
   ad_density_percent: (v) => `${fmtScore(v, 2)}%`,
   word_count: (v) => Number(v).toLocaleString(),
   has_author: (v) => (v ? "Yes" : "No"),
-  has_meta_description: (v) => (v ? "Yes" : "No"),
   has_structured_data: (v) => (v ? "Yes" : "No"),
-  image_alt_coverage_percent: (v) => `${fmtScore(v, 0)}%`,
   entity_density: (v) => `${fmtScore(v, 2)} per 100 words`,
-  factual_density: (v) => `${fmtScore(v, 2)} per 100 words`,
   external_links: (v) => Number(v).toLocaleString(),
   authoritative_links: (v) => Number(v).toLocaleString(),
 };
@@ -175,8 +177,8 @@ export function CitationPanel({ entry = null }) {
           </Card>
           <Card title="How it works" description="Trained on labelled pages">
             <ol className="plan-steps">
-              <li><b>1</b><div><strong>Features from your analysis</strong><p>Structure, readability, semantic relevance, credibility and the raw page measurements (named entities, statistics, links, word count, ads, author, description, structured data, alt text) are used as inputs.</p></div></li>
-              <li><b>2</b><div><strong>An XGBoost model scores the page</strong><p>The model is trained on pages that were and were not cited by an answer engine for a set of questions.</p></div></li>
+              <li><b>1</b><div><strong>Features from your analysis</strong><p>Signals measured on the passage an answer engine retrieves (answer relevance, statistics, quotations, source citations, readability, length) plus page context (structure, trust signals, ad density, word count, author, structured data, entity density, links) are used as inputs.</p></div></li>
+              <li><b>2</b><div><strong>An XGBoost model scores the page</strong><p>The model is trained on labelled question-page pairs where an answer engine saw the retrieved passage and chose which pages to cite.</p></div></li>
               <li><b>3</b><div><strong>Probability and explanation</strong><p>You see a probability and the features that pushed it up or down.</p></div></li>
             </ol>
           </Card>

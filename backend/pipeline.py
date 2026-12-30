@@ -1,6 +1,10 @@
 """
 GEO System - Pipeline (shared by the CLI report and the web API)
 Runs the full analysis once (single page fetch) and returns JSON-friendly data.
+
+Scoring happens on the passage a generative engine would retrieve for the
+target query (evidence_features.analyze_passage_evidence), so statistics,
+quotations, source citations and readability are measured where they matter.
 """
 
 import ipaddress
@@ -8,9 +12,10 @@ import socket
 from urllib.parse import urlparse
 
 from content_collector import analyze_url
-from nlp_features import compute_tfidf_keywords, semantic_relevance_score, entity_density
+from evidence_features import analyze_passage_evidence
+from feature_schema import MODEL_FEATURES, FEATURE_DEFAULTS
 from geo_score import compute_geo_score, credibility_score
-from feature_schema import MODEL_FEATURES
+from nlp_features import compute_tfidf_keywords, entity_density, semantic_relevance_score
 
 
 class InvalidURLError(ValueError):
@@ -42,23 +47,15 @@ def validate_url(url: str) -> str:
 
 def _build_model_features(metrics: dict) -> dict:
     """Build the exact numeric feature vector the citation model was trained on."""
-    features = {
-        "structure_score": metrics["structure_score"],
-        "readability_flesch": metrics["readability_flesch"],
-        "semantic_relevance": metrics["semantic_relevance"],
-        "credibility": metrics["credibility"],
-        "ad_density_percent": metrics["ad_density_percent"],
-        "word_count": metrics["word_count"],
-        "has_author": int(bool(metrics["has_author"])),
-        "has_meta_description": int(bool(metrics["has_meta_description"])),
-        "has_structured_data": int(bool(metrics["has_structured_data"])),
-        "image_alt_coverage_percent": metrics["image_alt_coverage_percent"] or 0.0,
-        "entity_density": metrics["entity_density"],
-        "factual_density": metrics["factual_density"],
-        "external_links": metrics["external_links"],
-        "authoritative_links": metrics["authoritative_links"],
-    }
-    return {key: features[key] for key in MODEL_FEATURES}
+    vector = {}
+    for key in MODEL_FEATURES:
+        value = metrics.get(key, FEATURE_DEFAULTS[key])
+        if value is None:
+            value = FEATURE_DEFAULTS[key]
+        if key in ("has_author", "has_structured_data"):
+            value = int(bool(value))
+        vector[key] = value
+    return vector
 
 
 def run_analysis(url: str, keyword: str = "", with_recommendations: bool = True,
@@ -70,41 +67,55 @@ def run_analysis(url: str, keyword: str = "", with_recommendations: bool = True,
     content = result["content"]
     features = result["geo_features"]
     full_text = result["full_text"]
+    query = features["target_query"]
 
-    semantic = semantic_relevance_score(full_text, features["target_query"])
+    # Retrieval + evidence measurements on the passage an answer engine reads.
+    evidence = analyze_passage_evidence(full_text, query)
     credibility = credibility_score(features)
     entity_score = entity_density(full_text)
-
-    metrics = {
-        "structure_score": features["structure_score"],
-        "readability_flesch": features["readability_flesch"],
-        "semantic_relevance": semantic,
-        "credibility": credibility,
-        "entity_density": entity_score,
-        "factual_density": features.get("factual_density", 0.0),
-        "external_links": features.get("external_links", 0),
-        "authoritative_links": features.get("authoritative_links", 0),
-        "ad_density_percent": features["ad_density_percent"],
-        "word_count": features["word_count"],
-        "image_alt_coverage_percent": features.get("image_alt_coverage_percent"),
-        "has_author": bool(features.get("has_author_byline")),
-        "has_meta_description": bool(features.get("has_meta_description")),
-        "has_structured_data": bool(features.get("has_structured_data")),
-    }
+    semantic_doc = semantic_relevance_score(full_text, query)
 
     geo = compute_geo_score(
-        structure_score=features["structure_score"],
-        readability_flesch=features["readability_flesch"],
-        semantic_relevance=semantic,
-        credibility=credibility,
-        entity_density=entity_score,
-        factual_density=features.get("factual_density", 0.0),
-        authoritative_links=features.get("authoritative_links", 0),
-        external_links=features.get("external_links", 0),
+        answer_relevance=evidence["answer_relevance"],
+        passage_statistics=evidence["passage_statistics"],
+        passage_quotations=evidence["passage_quotations"],
+        passage_citations=evidence["passage_citations"],
+        passage_readability=evidence["passage_readability"],
     )
-    geo_result = {"url": url, "target_query": features["target_query"], **geo}
+    geo_result = {"url": url, "target_query": query, **geo}
+
+    # Raw measurements: the first block is the citation model's feature schema.
+    metrics = {
+        "answer_relevance": evidence["answer_relevance"],
+        "passage_statistics": evidence["passage_statistics"],
+        "passage_quotations": evidence["passage_quotations"],
+        "passage_citations": evidence["passage_citations"],
+        "passage_readability": evidence["passage_readability"],
+        "passage_words": evidence["passage_words"],
+        "structure_score": features["structure_score"],
+        "credibility": credibility,
+        "ad_density_percent": features["ad_density_percent"],
+        "word_count": features["word_count"],
+        "has_author": bool(features.get("has_author_byline")),
+        "has_structured_data": bool(features.get("has_structured_data")),
+        "entity_density": entity_score,
+        "external_links": int(features.get("external_links", 0) or 0),
+        "authoritative_links": int(features.get("authoritative_links", 0) or 0),
+        # Extra page-level measurements (diagnostics, not model inputs).
+        "readability_flesch": features["readability_flesch"],
+        "semantic_relevance": semantic_doc,
+        "factual_density": features.get("factual_density", 0.0),
+        "has_meta_description": bool(features.get("has_meta_description")),
+        "image_alt_coverage_percent": features.get("image_alt_coverage_percent"),
+        "passage_query_coverage": evidence["passage_query_coverage"],
+        "mean_chunk_relevance": evidence["mean_chunk_relevance"],
+        "passage_top3_relevance": evidence["passage_top3_relevance"],
+        "n_passages": evidence["n_passages"],
+    }
 
     tfidf = compute_tfidf_keywords(full_text, reference_corpus=[])
+
+    rec_input = {**geo_result, "raw_metrics": {**geo["raw_metrics"], "evidence_passage": evidence["passage"]}}
 
     recommendations, rec_error, rec_source = None, None, None
     if with_recommendations:
@@ -112,11 +123,11 @@ def run_analysis(url: str, keyword: str = "", with_recommendations: bool = True,
         try:
             from recommend import get_recommendations, fallback_recommendations
             try:
-                recommendations = get_recommendations(geo_result, full_text[:800])
+                recommendations = get_recommendations(rec_input, evidence["passage"])
                 rec_source = "gemini"
             except Exception as e:  # keep the report usable when the LLM is unavailable
                 rec_error = str(e)
-                recommendations = fallback_recommendations(geo_result)
+                recommendations = fallback_recommendations(rec_input)
         except Exception as e:
             rec_error = str(e)
 
@@ -124,20 +135,23 @@ def run_analysis(url: str, keyword: str = "", with_recommendations: bool = True,
 
     return {
         "url": url,
-        "target_query": geo_result["target_query"],
-        "overall_geo_score": geo_result["overall_geo_score"],
-        "signals": geo_result["signals"],
-        "weighted_contributions": geo_result["weighted_contributions"],
-        "weights_used": geo_result["weights_used"],
-        "weakest_signal": geo_result["weakest_signal"],
-        "metrics": geo_result["raw_metrics"] | {
-            "ad_density_percent": metrics["ad_density_percent"],
-            "word_count": metrics["word_count"],
-            "image_alt_coverage_percent": metrics["image_alt_coverage_percent"],
-            "has_author": metrics["has_author"],
-            "has_meta_description": metrics["has_meta_description"],
-            "has_structured_data": metrics["has_structured_data"],
+        "target_query": query,
+        "model_version": geo["model_version"],
+        "overall_geo_score": geo["overall_geo_score"],
+        "signals": geo["signals"],
+        "weighted_contributions": geo["weighted_contributions"],
+        "weights_used": geo["weights_used"],
+        "weakest_signal": geo["weakest_signal"],
+        "scoring_constants": geo["scoring_constants"],
+        "signal_references": geo["signal_references"],
+        "evidence_passage": {
+            "text": evidence["passage"],
+            "answer_relevance": evidence["answer_relevance"],
+            "n_passages": evidence["n_passages"],
+            "mean_chunk_relevance": evidence["mean_chunk_relevance"],
+            "top3_relevance": evidence["passage_top3_relevance"],
         },
+        "metrics": geo["raw_metrics"] | metrics,
         "model_features": model_features,
         "page": {
             "title": content["title"],
@@ -153,6 +167,8 @@ def run_analysis(url: str, keyword: str = "", with_recommendations: bool = True,
             "external_links": features.get("external_links", 0),
             "authoritative_links": features.get("authoritative_links", 0),
             "readability_flesch": features["readability_flesch"],
+            "structure_score": features["structure_score"],
+            "credibility": credibility,
         },
         "top_keywords": [{"term": t, "score": s} for t, s in tfidf[:8]],
         "recommendations": recommendations,

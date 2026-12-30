@@ -33,10 +33,11 @@ def score_color(score: float) -> str:
 
 
 SIGNAL_LABELS = {
-    "structure": "Structure",
+    "answer_relevance": "Answer Relevance (SBERT)",
+    "statistics": "Statistics in passage",
+    "quotations": "Quotations in passage",
+    "source_citations": "Source citations in passage",
     "readability": "Readability",
-    "semantic_relevance": "Semantic Relevance (SBERT)",
-    "credibility": "Credibility",
 }
 
 
@@ -109,7 +110,7 @@ def build_html(geo_result: dict, content: dict, tfidf_terms: list,
   .overall {{ text-align: center; padding: 20px 0 30px 0; }}
   .overall .score {{ font-size: 56px; font-weight: 700; color: {score_color(overall)}; }}
   .overall .label {{ font-size: 14px; color: #666; text-transform: uppercase; letter-spacing: 1px; }}
-  .metrics {{ display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 28px; }}
+  .metrics {{ display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; margin-bottom: 28px; }}
   .metric {{ background: #fafafa; border: 1px solid #eee; border-radius: 8px; padding: 14px; text-align: center; }}
   .metric .value {{ font-size: 24px; font-weight: 700; }}
   .metric .name {{ font-size: 11px; color: #666; margin-top: 4px; }}
@@ -145,6 +146,11 @@ def build_html(geo_result: dict, content: dict, tfidf_terms: list,
     <div class="section">
       <h3>Target Query</h3>
       <p><b>"{geo_result['target_query']}"</b></p>
+    </div>
+
+    <div class="section">
+      <h3>Retrieved Passage (evidence measured here)</h3>
+      <p>{(geo_result.get('evidence_passage') or {}).get('passage', '') or 'No passage retrieved.'}</p>
     </div>
 
     <div class="section">
@@ -185,7 +191,7 @@ def generate_full_report(url: str, keyword: str = "") -> str:
     full_text = full_result["full_text"]
 
     tfidf_terms = compute_tfidf_keywords(full_text, reference_corpus=[])
-    snippet = full_text[:800]
+    snippet = (geo_result.get("evidence_passage") or {}).get("passage", "") or full_text[:800]
 
     recommendations, rec_error = get_recommendations_safe(geo_result, snippet)
 

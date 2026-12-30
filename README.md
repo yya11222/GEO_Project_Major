@@ -2,7 +2,7 @@
 
 CITELINE measures how likely a web page is to be found, understood and **cited by generative AI search engines**, explains the score from measured evidence, predicts citation probability with a trained XGBoost model, discovers real competitor pages and compares them with the same pipeline, generates AI improvement recommendations, saves every report to PostgreSQL and exports a standalone report.
 
-The project follows the methodology in the GEO project report: TF-IDF keywords, Flesch Reading Ease, SBERT semantic relevance, spaCy named-entity recognition, factual/statistical density, authoritative outbound citations, an XGBoost citation-probability model, Gemini recommendations, a FastAPI backend, Neon PostgreSQL persistence and a React dashboard.
+The GEO score (v2) is built from published GEO research and validated on our own passage-level citation labels: it measures evidence on the passage an answer engine actually retrieves for the target query — answer relevance (SBERT), statistics, quotations, inline source citations and readability (Flesch) — with weights fitted by non-negative logistic regression. The full evidence base, fitted weights, validation numbers and limitations are in [`docs/EVIDENCE.md`](docs/EVIDENCE.md). The rest of the stack: TF-IDF keywords, spaCy named-entity recognition, an XGBoost citation-probability model, Gemini recommendations, a FastAPI backend, Neon PostgreSQL persistence and a React dashboard.
 
 ---
 
@@ -10,9 +10,9 @@ The project follows the methodology in the GEO project report: TF-IDF keywords, 
 
 | Area | What it does |
 |---|---|
-| **Factual GEO score** | 7 measured signals combined into one 0–100 score: structure, semantic relevance, factual density, entity coverage, citation quality, credibility and readability. Every signal returns its raw measurement, normalized score, weight and weighted points. |
-| **Evidence, not guesses** | The dashboard, history and downloaded HTML report show the measured facts behind each signal (headings, structured data, Flesch score, named entities per 100 words, statistics per 100 words, authoritative/external links, author, meta description, ad density). |
-| **Citation prediction** | XGBoost model trained on labelled `(query, page)` samples, with per-feature SHAP contributions from the trained trees. It is always shown **separately** from the GEO score, together with the model's cross-validation metrics and a caveat that it is a weak research estimate. If no model artifact exists the API returns `503` and the UI shows an honest "unavailable" state — probabilities are never faked. |
+| **Evidence-based GEO score (v2)** | Five signals measured on the retrieved answer passage: answer relevance (`answer_relevance`, weight 0.7696), readability (`readability`, 0.2304) and the published-evidence diagnostics statistics, quotations and inline source citations (fitted weight 0 at present). Every signal returns raw measurement, normalized score, weight and weighted points, and the report shows the passage itself. Honest performance: in-sample ROC AUC 0.56; question-grouped CV 0.53–0.54 (random 0.50). |
+| **Evidence, not guesses** | The dashboard, history and downloaded HTML report show the retrieved passage and the evidence behind each signal: SBERT similarity, statistics / quotations / inline citations per 100 words, passage Flesch score, plus page-level diagnostics (headings, structured data, author, meta description, ad density, named entities, link counts, word count). |
+| **Citation prediction** | XGBoost model trained on 202 labelled `(query, page)` passage-level samples with 15 features, with per-feature SHAP contributions from the trained trees. It is always shown **separately** from the GEO score, together with the model's cross-validation metrics and a caveat that it is a weak research estimate. If no model artifact exists the API returns `503` and the UI shows an honest "unavailable" state — probabilities are never faked. |
 | **Real competitor discovery** | `/analyze` (and the Competitor Analysis page) queries a SearXNG JSON endpoint for the analysis topic, filters out the page's own domain, social/video/search hosts and private addresses, dedupes to one result per domain and returns real candidate pages with their source instance. Nothing is fabricated: when no instance answers, the status is `unavailable` with the provider errors and the report stays usable. |
 | **Competitor comparison** | Selected competitor pages are fetched and scored live with the identical pipeline and the same topic, then shown as ranking table, grouped bar chart, strengths/weaknesses cards and a "gap to the best competitor" view. |
 | **AI recommendations** | Gemini turns the score breakdown and page excerpt into prioritized issues, fixes and reasons. If Gemini is unavailable or its quota is exhausted, a factual rule-based fallback is used and labelled `rule_based` in both the API and the UI. |
@@ -26,7 +26,7 @@ The project follows the methodology in the GEO project report: TF-IDF keywords, 
 | `/` | Landing | GEO vs SEO comparison, features, how it works, URL form and CTA |
 | `/dashboard` | Dashboard | History statistics, latest analysis hero, average category profile, trend chart, highlights, recent analyses |
 | `/analyze` | Website Analysis | URL + optional topic, recommendation / competitor-discovery switches, staged progress panel, clear error state with retry, result summary with links to the report and competitor analysis |
-| `/report` | GEO Report | One scrollable report: overall score and category breakdown, content/entity/factual/semantic/structure/readability/authority evidence, citation probability, competitor discovery + comparison, recommendations, export |
+| `/report` | GEO Report | One scrollable report: overall score and weighted breakdown, the five passage-evidence areas with raw evidence, the retrieved passage, page diagnostics, citation probability, competitor discovery + comparison, recommendations, export |
 | `/competitors` | Competitor Analysis | Discover competitors for a topic, prefill from the saved analysis chips, add results or paste URLs, compare up to 4 pages live without polluting history |
 | `/history` | Analysis History | Server-backed table of saved reports with open / download / delete and clear |
 | `/settings` | Settings | Default analysis preferences (client-side) and live server capabilities from `/health` (database, citation model, AI recommendations, competitor discovery) |
@@ -55,18 +55,22 @@ backend/
   pipeline.py           End-to-end analysis used by /analyze, /compare, /predict fallback
   content_collector.py  HTML fetch/parse, structure, ads, links, factual density, Flesch
   nlp_features.py       spaCy entity density, TF-IDF keywords, SBERT semantic relevance
-  geo_score.py          Factual GEO scoring (signals, weights, saturation constants)
-  feature_schema.py     Shared model feature schema (single source of truth)
+  evidence_features.py  Passage splitting, SBERT best-passage retrieval, statistics / quotation / citation counters
+  geo_score.py          GEO v2 scoring (5 passage-evidence signals, fitted weights, saturation constants)
+  feature_schema.py     Shared model feature schema (15 features, single source of truth)
   recommend.py          Gemini recommendation engine + factual fallback
   competitors.py        SearXNG competitor discovery, filtering and dedupe
-  train_model.py        Dataset enrichment + XGBoost training and cross-validation
+  build_dataset_v2.py   Passage-level label builder (Gemini sees each page's SBERT-best passage)
+  validate_geo_v2.py    GEO v2 validation, non-negative logistic weight fitting, builds dataset_v2_model.csv
+  validate_geo_score.py Legacy v1 formula validation (kept for reproducibility of the retired score)
+  train_model.py        XGBoost training and question-grouped cross-validation on the v2 dataset
   evaluate_grouped.py   Question-grouped CV evaluation of the citation model vs baselines
-  build_dataset.py      Labelled dataset builder (simulated answer engine)
+  build_dataset.py      v1 whole-snippet label builder (retired labels, kept for history)
   predict.py            Model loading, prediction, SHAP feature contributions
   db.py                 PostgreSQL schema (dataset tables, analyses + child tables) and queries
   models/               Trained artifact (citation_model.joblib) and metrics JSON
-  data/                 seed/pools, dataset.csv, caches (gitignored)
-  tests/                Backend unit/API tests (34 tests)
+  data/                 seed/pools, dataset_v2*.csv, geo_v2_weights.json, scoring_validation_v2.json, caches (gitignored)
+  tests/                Backend unit/API tests (38 tests)
 frontend/
   src/
     pages/              Landing, Dashboard, WebsiteAnalysis, GeoAnalysis (report), Competitors,
@@ -162,7 +166,7 @@ Tables created/updated by `db.init_schema` (additive migrations, safe to re-run)
 | `page_features` | query-independent features per page (structure, readability, credibility, ads, author/meta/schema, alt coverage, entity density, factual density, external and authoritative links) |
 | `queries` | questions used for labelling |
 | `samples` | per `(query, page)` semantic relevance, runs, cited runs/rate and `cited` label |
-| `dataset` (view) | joined training table used by `train_model.py` |
+| `dataset` (view) | legacy v1 joined table (kept for the old dataset schema; v2 training reads `data/dataset_v2_model.csv`) |
 | `analyses` | saved reports: url, domain, target query, overall score, JSONB signals/metrics, full result JSONB, `citation_probability`, `recommendation_source`, created_at |
 | `analysis_citations` | one row per analysis: predicted probability, model version, training rows, model metrics |
 | `analysis_competitors` | discovered competitor candidates per analysis (position, title, url, domain, snippet, source instance); `UNIQUE (analysis_id, url)` |
@@ -176,76 +180,91 @@ The database hostname must resolve from the machine running the API. If DNS/netw
 
 ## 7. GEO scoring methodology
 
-All signals are measured from the page, normalized to 0–100, and combined with explicit weights (returned with every result as `weights_used` and `weighted_contributions`):
+All five signals are measured on **the retrieved answer passage**: the page text (first 20,000 characters) is split into overlapping 110-word windows (stride 55), each is embedded with SBERT, and the window with the highest cosine similarity to the target query is selected. That is the unit a retrieval-augmented answer engine reads (`evidence_features.py`). Signals are normalized to 0–100 and combined with fitted weights, returned with every result as `weights_used` and `weighted_contributions`:
 
-| Signal | Key | Weight | How it is measured / normalized |
-|---|---|---|---|
-| Structure | `structure` | 0.18 | H1 (+20), H2 (+15), lists (+15), JSON-LD structured data (+15), ≥3 paragraphs (+15), ad density <5% (+10) / <15% (+5), image alt ratio ×10 |
-| Semantic relevance | `semantic_relevance` | 0.18 | SBERT cosine similarity between page text and target query × 100, clamped 0–100 |
-| Factual density | `factual_density` | 0.14 | Numbers/statistics/percentages per 100 words; 5 per 100 words = 100 (saturation) |
-| Entity coverage | `entity_coverage` | 0.12 | Distinct spaCy named entities per 100 words; 4 per 100 words = 100 (saturation) |
-| Citation quality | `citation_quality` | 0.16 | External and authoritative body links: up to 5 authoritative links = 60 points, up to 10 other external links = 40 points |
-| Credibility | `credibility` | 0.12 | Author byline (35), meta description (25), structured data (20), ad cleanliness (20 / 10) |
-| Readability | `readability` | 0.10 | Flesch Reading Ease clamped to 0–100 |
+| Signal | Key | Fitted weight | How it is measured / normalized | Published basis |
+|---|---|---|---|---|
+| Answer relevance | `answer_relevance` | 0.7696 | SBERT cosine similarity between target query and the retrieved passage × 100 | Retrieval relevance (Google AI features guide; Karpukhin et al. 2020) |
+| Readability | `readability` | 0.2304 | Flesch Reading Ease of the passage, clamped 0–100 | Flesch 1948; GEO paper (Aggarwal et al. 2024) fluency |
+| Statistics | `statistics` | 0.0000 | Numbers / percentages / currencies / dates per 100 words; 5 per 100 words = 100 | Aggarwal et al. 2024 (KDD): Statistics Addition (+30–40 % visibility) |
+| Quotations | `quotations` | 0.0000 | Quoted spans of ≥ 3 words per 100 words; 2 per 100 words = 100 | Aggarwal et al. 2024: Quotation Addition; Chen et al. 2025 (CC-GSEO-Bench): "More Quotes" |
+| Source citations | `source_citations` | 0.0000 | Inline named sources, author-year citations, numbered references, "study by …" per 100 words; 2 per 100 words = 100 | Aggarwal et al. 2024: Cite Sources; Kumar & Palkhouski 2025 (GEO-16): Evidence & Citations r = 0.61 |
 
-Weights sum to 1.0. The response also includes `weakest_signal`, raw metrics, page facts, top TF-IDF keywords and the exact feature vector (`model_features`) sent to the citation model. The frontend mirrors the weights in `frontend/src/lib/constants.js`; keep both in sync.
+**How the weights were obtained.** `validate_geo_v2.py` fits non-negative logistic regression (L2 = 0.5) on 202 labelled page-question pairs (30 questions × 3 shuffled runs, 63 cited = 31.2 %) and normalises the coefficients to sum to 1. On that data only `answer_relevance` and `readability` received positive weight; `statistics`, `quotations` and `source_citations` were fitted to zero. They are still measured, displayed and used for recommendations because published GEO experiments support them, but they do not move the validated score until newer labels give them weight. See `docs/EVIDENCE.md` for the full tables.
 
-The GEO score is a rule-based description of on-page evidence. The citation probability is a separate statistical estimate from the XGBoost model; the two are never merged.
+**Page-level checks are diagnostics, not score inputs.** Structure (headings, lists, JSON-LD, alt coverage, paragraphs), credibility (author, meta description, structured data, ad density), entity density, link counts and word count are measured and shown (and remain XGBoost features), but the answer engine in the labelling experiment never saw them and in our data they were negatively associated with citation (AUC 0.42–0.49). Adding them to the score made cross-validated performance worse (AUC 0.504 vs 0.531).
+
+Weights sum to 1.0. The response also includes `weakest_signal` (the lowest-scoring signal that carries positive weight), `signal_references`, `evidence_passage`, raw metrics, page facts, top TF-IDF keywords and the exact feature vector (`model_features`) sent to the citation model. `frontend/src/lib/constants.js` mirrors the weights; keep both in sync whenever `validate_geo_v2.py` produces a new fit.
+
+The GEO score is an evidence summary built from published criteria and fitted weights. The citation probability is a separate statistical estimate from the XGBoost model; the two are never merged. Neither is a guarantee of citation — read the validation numbers before relying on them.
+
+### Honest validation of the GEO v2 score
+
+202 page-question pairs, 30 questions, 63 cited (31.2 %); labels from `build_dataset_v2.py` (Gemini shown each page's SBERT-best 110-word passage, at most 40 % of the pool cited, 3 shuffled runs, cited if cited in ≥ 2 runs). Gemini grounding was unavailable (quota), so this is a plain-LLM simulation, not live AI search traffic. Model mix: the first 7 runs used `gemini-3.6-flash`; after its free-tier quota hit 429, the remaining 83 runs used `gemini-3.5-flash-lite` (recorded per run in `labels_cache_v2.json`).
+
+| Score / signal | ROC AUC | Avg precision | Pairwise (same question) | Precision@3 |
+|---|---|---|---|---|
+| **GEO v2 score, fitted weights (in-sample, optimistic)** | **0.560** | **0.340** | **0.595** | 0.381 |
+| 5-signal procedure, question-grouped 5-fold CV × 10 repeats (fitted inside each fold) | 0.531 ± 0.01 | 0.319 ± 0.01 | 0.573 | 0.379 |
+| Answer relevance only (same CV) | 0.541 ± 0.00 | 0.320 ± 0.00 | 0.601 | 0.429 |
+| Random ranking | 0.500 | 0.312 | 0.500 | 0.349 |
+
+Univariate AUC: answer relevance 0.546, readability 0.559, statistics 0.454, quotations 0.464, source citations 0.494 (AP: 0.326, 0.358, 0.291, 0.312, 0.306). The retired seven-signal v1 score scored 0.437 AUC (below chance) on its labels; its formula is reproduced in `validate_geo_score.py` with `formula: "legacy-v1"`.
+
+Interpretation in one sentence: the score now beats chance but only modestly (CV AUC 0.53–0.54, pairwise 0.57–0.60), most of its skill comes from whether a page has a passage closely matching the question, and the statistics/quotations/citations signals are supported by published papers but were not confirmed by our own small experiment.
 
 ---
 
 ## 8. Dataset and citation model
 
-### Labels
+### Labels (v2, passage-level)
 
-`build_dataset.py` simulates an answer engine:
+`build_dataset_v2.py` simulates a retrieval-augmented answer engine:
 
 1. `data/seed.csv` (built from `data/pools.txt`) lists 30 questions and candidate pages.
-2. Each page is fetched and analyzed once (cached in `data/cache/`).
-3. Gemini receives the question plus a pool of sources and may cite at most ~40% of them (repeated 3 times with shuffled order to remove position bias).
+2. Each page is fetched and analyzed once (cached in `data/cache/`). `passages_v2.json` stores, for every (question, page), the SBERT-best 110-word passage and its similarity to the question.
+3. For each question, Gemini is shown the question plus every page's title, domain and retrieved passage, and may cite at most 40 % of the pool (`cite_limit_for`). The order is shuffled; the question is repeated 3 times.
 4. `cited_rate` = share of runs citing the page; `cited = 1` when `cited_rate ≥ 0.5`.
 
-Progress is cached in `data/labels_cache.json` after every successful call, so a quota-limited run can be resumed. Completed runs are never discarded; each run records the model that produced it, so when one Gemini model's free daily quota (20 requests/day) is exhausted the same command can be finished with another `--model` (for example `gemini-3.5-flash-lite`). Rows are upserted into PostgreSQL when `DATABASE_URL` is configured and exported to `data/dataset.csv`, with a quality report in `data/quality_report.json` (including `fully_labelled_queries` and `label_models`).
+Progress is cached in `data/labels_cache_v2.json` after every successful run (`run_models` records which Gemini model produced each run), so a quota-limited run can be resumed. Current labels: 30/30 questions, 90/90 runs, 202 rows, 63 cited (31.2 %). Model mix: 7 runs with `gemini-3.6-flash`, 83 with `gemini-3.5-flash-lite` after the former hit free-tier 429 quota limits. Grounded Google Search citations returned 429 on every model and could not be used; this is a plain-LLM simulation.
 
 ```powershell
 cd backend
-python make_seed.py                              # rebuild data/seed.csv from pools.txt (optional)
-python build_dataset.py --runs 3 --model gemini-3.6-flash
-# if the daily quota is reached, finish with another model:
-python build_dataset.py --runs 3 --model gemini-3.5-flash-lite
+python build_dataset_v2.py --runs 3 --model gemini-3.5-flash-lite --call-delay 5
+# resume the same command after a quota error; completed runs are kept
 ```
 
-### Training
+The older v1 builder (`build_dataset.py` → `data/dataset.csv`, 192 rows, page snippets truncated to 1,500 characters) is kept only for the legacy validation in `validate_geo_score.py`.
 
-```powershell
-python train_model.py                            # reads DB dataset view, falls back to CSV
-python train_model.py --refresh-features         # ignore enrichment cache
-```
-
-- Features (14, defined in `feature_schema.py`): structure, Flesch, semantic relevance, credibility, ad density, word count, author, meta description, structured data, image alt coverage, entity density, factual density, external links, authoritative links.
-- Model: `XGBClassifier` (200 trees, depth 3, lr 0.06, subsample/colsample 0.9, L2 = 2.0).
-- Evaluation: stratified k-fold cross-validation on out-of-fold predictions (accuracy, precision, recall, F1, ROC AUC), because a single small holdout can contain one class only.
-- Output: `models/citation_model.joblib` (model, feature names, version, metrics) and `models/model_metrics.json`.
-- `POST /predict` returns `{ probability, model_version, feature_importance, training_rows, metrics }`, where `feature_importance` holds signed SHAP contributions from the boosted trees sorted by absolute impact.
-
-### Honest evaluation (current artifact: `xgboost-20261229-192rows`)
-
-192 rows from 30 questions; 43 cited (22.4%), 149 not cited.
-
-| Evaluation | Result |
-|---|---|
-| Stratified 5-fold CV (what the API reports) | accuracy **0.745**, precision 0.35, recall 0.16, F1 **0.222**, ROC AUC **0.601** — majority-class accuracy is **0.776**, so accuracy is *below* the trivial baseline |
-| Question-grouped 5-fold CV (`evaluate_grouped.py`, 5 repeats, test questions never in training) — XGBoost, current features | ROC AUC **0.599**, average precision **0.309**, precision@3 0.344, hit@3 0.708 |
-| Semantic-relevance-only logistic regression (grouped CV) | ROC AUC 0.580, average precision 0.247, precision@3 0.375, hit@3 0.750 |
-| XGBoost + domain features (`gov/edu/wikipedia/org/com`, URL depth) | ROC AUC 0.595, AP 0.309 — no improvement |
-| Random ranking / base rate reference | ROC AUC 0.500, AP 0.224, precision@3 0.301, hit@3 0.701 |
+### Build the model table, validate the score and train the citation model
 
 ```powershell
 cd backend
+..\venv\Scripts\python.exe validate_geo_v2.py --save-weights data/geo_v2_weights.json --json data/scoring_validation_v2.json
+..\venv\Scripts\python.exe train_model.py
 ..\venv\Scripts\python.exe evaluate_grouped.py
 ```
 
-Interpretation: with 30 questions the model ranks cited pages only modestly better than random (AP 0.31 vs 0.22 base rate; ROC AUC ≈ 0.60) and its per-question top-3 ranking is barely different from random. The citation probability is therefore surfaced in the UI as a **weak research estimate**, never as a confident score, and the report shows the metrics above. Improving it needs more labelled questions, not a bigger model.
+- `validate_geo_v2.py` writes `data/dataset_v2_features.csv` (analysis table) and `data/dataset_v2_model.csv` (labels + the 15 `MODEL_FEATURES`), validates the GEO score and fits its weights.
+- `train_model.py` reads `data/dataset_v2_model.csv` (not the older DB `dataset` view, whose schema is the retired v1 feature set). Features (15, defined in `feature_schema.py`): `answer_relevance`, `passage_statistics`, `passage_quotations`, `passage_citations`, `passage_readability`, `passage_words`, `structure_score`, `credibility`, `ad_density_percent`, `word_count`, `has_author`, `has_structured_data`, `entity_density`, `external_links`, `authoritative_links`.
+- Model: `XGBClassifier` (200 trees, depth 3, lr 0.06, subsample/colsample 0.9, L2 = 2.0), balanced class weights only when the minority class is under 20 % (not the case now: 63/202).
+- Evaluation: question-grouped stratified 5-fold cross-validation on pooled out-of-fold predictions (accuracy, precision, recall, F1, ROC AUC, average precision, precision@3, hit@3), because a single small holdout is too noisy and all pages of a question must stay in the same fold.
+- Output: `models/citation_model.joblib` (model, feature names, version, metrics) and `models/model_metrics.json`. `/predict` refuses an artifact whose feature names do not match `MODEL_FEATURES` and asks for a retrain.
+- `POST /predict` returns `{ probability, model_version, feature_importance, training_rows, metrics }`, where `feature_importance` holds signed SHAP contributions from the boosted trees sorted by absolute impact.
+
+### Honest evaluation (current artifact: `xgboost-20261230-202rows`)
+
+202 rows from 30 questions; 63 cited (31.2 %), 139 not cited.
+
+| Evaluation | Result |
+|---|---|
+| Question-grouped stratified 5-fold CV, pooled out-of-fold (what the API reports) | accuracy **0.718** (majority baseline 0.688), F1 **0.436**, ROC AUC **0.656**, average precision **0.447** (base rate 0.312), precision@3 **0.464**, hit@3 **0.893** |
+| Question-grouped 5-fold CV, 5 repeats (`evaluate_grouped.py`) — XGBoost, current features | ROC AUC **0.623 ± 0.02**, AP **0.411 ± 0.01**, precision@3 0.433, hit@3 0.857 |
+| Answer-relevance-only logistic regression (grouped CV) | ROC AUC 0.541, AP 0.320, precision@3 0.429, hit@3 0.857 |
+| XGBoost + domain features (`gov/edu/wikipedia/org/com`, URL depth) | ROC AUC 0.626, AP 0.413 — no meaningful improvement |
+| Random ranking / base rate reference | ROC AUC 0.500, AP 0.312, precision@3 0.349, hit@3 0.758 |
+
+Interpretation: on this dataset the tree model ranks really-cited pages better than chance and slightly better than any single signal (CV AUC 0.62–0.66 vs 0.50; AP 0.41–0.45 vs 0.31 base rate), but it rests on 202 rows from 30 simulated questions, where 7 runs came from a different Gemini model and labels are plain-LLM choices from a fixed pool. The citation probability is therefore surfaced in the UI as a **weak research estimate**, never as a confident score, and the report shows the metrics above. Improving it needs more labelled questions and live citation data, not a bigger model.
 
 ---
 
@@ -270,20 +289,27 @@ Interpretation: with 30 questions the model ranks cited pages only modestly bett
 {
   "id": 30, "created_at": "2026-…",
   "url": "https://…", "target_query": "…",
-  "overall_geo_score": 76.7,
-  "signals": { "structure": 95.0, "semantic_relevance": 72.8, "factual_density": 91.2,
-               "entity_coverage": 77.0, "citation_quality": 100.0, "credibility": 40.0, "readability": 36.9 },
-  "weighted_contributions": { "structure": 17.1, "…": 0 },
-  "weights_used": { "structure": 0.18, "…": 0 },
+  "overall_geo_score": 58.88,
+  "model_version": "geo-v2-passage-evidence",
+  "signals": { "answer_relevance": 71.64, "statistics": 54.6, "quotations": 0.0,
+               "source_citations": 100.0, "readability": 16.27 },
+  "weighted_contributions": { "answer_relevance": 55.13, "statistics": 0.0, "quotations": 0.0,
+                              "source_citations": 0.0, "readability": 3.75 },
+  "weights_used": { "answer_relevance": 0.7696, "statistics": 0.0, "quotations": 0.0,
+                    "source_citations": 0.0, "readability": 0.2304 },
   "weakest_signal": "readability",
-  "metrics": { "entity_density": 2.01, "factual_density": 3.66, "authoritative_links": 12, "external_links": 40, "…": 0 },
-  "model_features": { "structure_score": 95.0, "…": 0 },
+  "evidence_passage": { "text": "…the SBERT-best 110-word passage…", "answer_relevance": 71.64, "n_passages": 50,
+                        "mean_chunk_relevance": 48.1, "top3_relevance": 63.5 },
+  "metrics": { "answer_relevance": 71.64, "passage_statistics": 2.73, "passage_quotations": 0.0,
+               "passage_citations": 2.73, "passage_readability": 16.27, "passage_words": 110,
+               "structure_score": 78.0, "credibility": 45, "entity_density": 2.01, "…": 0 },
+  "model_features": { "answer_relevance": 71.64, "passage_statistics": 2.73, "…": 0 },
   "page": { "title": "…", "domain": "…", "word_count": 4200, "…": 0 },
   "top_keywords": [{ "term": "optimization", "score": 0.031 }],
   "citation_prediction": {
-    "probability": 0.0238, "model_version": "xgboost-20261229-192rows",
-    "training_rows": 192, "metrics": { "roc_auc": 0.6009, "f1": 0.2222, "majority_baseline_accuracy": 0.776 },
-    "feature_importance": [{ "key": "word_count", "feature": "Word count", "contribution": 0.41 }]
+    "probability": 0.4599, "model_version": "xgboost-20261230-202rows",
+    "training_rows": 202, "metrics": { "roc_auc": 0.6557, "f1": 0.4356, "majority_baseline_accuracy": 0.6881 },
+    "feature_importance": [{ "key": "answer_relevance", "feature": "Answer relevance (best passage)", "contribution": 0.41 }]
   },
   "citation_prediction_error": null,
   "competitors": {
@@ -308,14 +334,16 @@ cd backend
 ..\venv\Scripts\python.exe -m unittest discover -s tests -v
 ```
 
-34 tests cover scoring math, feature schema consistency, prediction output, competitor discovery (filtering, dedupe, unavailable/empty statuses, env configuration, validation), API endpoints (`/health` services, enriched `/analyze`, prediction-failure fallback, `with_competitors=false`, `save=false`, `/competitors/discover` errors, `/compare`), and the database round trip (child rows, cascade delete, legacy payloads). Database-dependent tests skip automatically when PostgreSQL is unreachable. The frontend production build is verified with `npm run build` in `frontend/`.
+38 tests cover scoring math, normalizers, passage-evidence counting/retrieval, feature schema consistency, prediction output, competitor discovery (filtering, dedupe, unavailable/empty statuses, env configuration, validation), API endpoints (`/health` services, enriched `/analyze`, prediction-failure fallback, `with_competitors=false`, `save=false`, `/competitors/discover` errors, `/compare`), and the database round trip (child rows, cascade delete, legacy payloads). Database-dependent tests skip automatically when PostgreSQL is unreachable. The frontend production build is verified with `npm run build` in `frontend/`.
 
 ---
 
 ## 11. Limitations and notes
 
-- **Citation model quality:** as shown in section 8, the model is a weak signal (ROC AUC ≈ 0.60, AP 0.31 vs 0.22 base rate) on 192 rows from 30 simulated questions. Treat probabilities as illustrative. The UI and exported report label this explicitly.
-- **Simulated labels:** `cited` labels come from Gemini citation decisions, not real AI-search traffic; they are noisy and small in number.
+- **GEO score quality (v2):** as shown in section 7 and `docs/EVIDENCE.md`, the fitted score is only a modest signal — in-sample ROC AUC 0.560, question-grouped CV 0.531 (relevance only 0.541) against 0.50 for random ranking, on 202 labelled pairs from 30 questions. Read the score as a directional evidence summary, not a guarantee of citation.
+- **Zero-weight signals:** statistics, quotations and inline source citations are backed by published GEO experiments, but non-negative logistic regression gave them weight 0 on our 202 labels (AUC 0.454–0.494). They are measured, displayed and used for recommendations but do not move the validated score. Freshness and internal linking are not measured at all (no dates/raw HTML cached).
+- **Simulated labels:** `cited` labels come from Gemini citation decisions when shown one short passage per page, not live AI-search traffic; they are noisy and small in number. Grounded Google Search citations were unavailable (429 quota). The first 7 runs used `gemini-3.6-flash`, the remaining 83 used `gemini-3.5-flash-lite`.
+- **Citation model quality:** as shown in section 8, the model is a weak-to-modest signal (grouped-CV ROC AUC 0.62–0.66, AP 0.41–0.45 vs 0.31 base rate) on 202 rows from 30 simulated questions. Treat probabilities as illustrative. The UI and exported report label this explicitly.
 - **Gemini quota:** the free tier is limited per day. When it is exhausted or the key is missing, recommendations are produced by the rule-based fallback and marked `recommendations_source = "rule_based"`. Some `/analyze` calls with Gemini take 30–70 s; the Website Analysis page shows a staged progress panel while waiting.
 - **Competitor discovery:** depends on a public SearXNG instance (default `searxng.world`), which can be slow or rate-limited. Configure your own instances with `SEARXNG_INSTANCES` for reliability. Social networks, video sites and search engines (including `google.com`, so `developers.google.com` is also excluded) are filtered out; results are one per domain.
 - **Competitor comparison is live:** `/compare` fetches and scores pages on demand (a few seconds per page), with a 4-page cap in the UI and 6 in the API. Saved analyses persist the discovered candidates (`analysis_competitors`) but not the full compared competitor reports; the GEO Report re-runs the top 3 comparisons when it is opened.

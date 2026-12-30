@@ -15,14 +15,25 @@ import api
 import competitors
 import predict
 from feature_schema import FEATURE_DEFAULTS, MODEL_FEATURES
+from evidence_features import (
+    analyze_passage_evidence,
+    count_quotations,
+    count_source_citations,
+    count_statistics,
+    passage_features,
+    query_coverage,
+    retrieve_passage,
+    split_passages,
+)
 from geo_score import (
     DEFAULT_WEIGHTS,
+    SIGNAL_KEYS,
     compute_geo_score,
     credibility_score,
-    normalize_citation_quality,
-    normalize_entity_density,
-    normalize_factual_density,
+    normalize_quotations,
     normalize_readability,
+    normalize_source_citations,
+    normalize_statistics,
 )
 from pipeline import InvalidURLError, _build_model_features, validate_url
 
@@ -32,28 +43,25 @@ class GeoScoreTests(unittest.TestCase):
         self.assertAlmostEqual(sum(DEFAULT_WEIGHTS.values()), 1.0, places=9)
         self.assertEqual(
             set(DEFAULT_WEIGHTS),
-            {"structure", "semantic_relevance", "citation_quality", "factual_density",
-             "entity_coverage", "credibility", "readability"},
+            {"answer_relevance", "statistics", "quotations", "source_citations", "readability"},
         )
+        self.assertEqual(set(SIGNAL_KEYS), set(DEFAULT_WEIGHTS))
+        self.assertTrue(all(w >= 0 for w in DEFAULT_WEIGHTS.values()))
 
     def test_normalizers(self):
-        self.assertEqual(normalize_entity_density(0), 0)
-        self.assertEqual(normalize_entity_density(2.0), 50)
-        self.assertEqual(normalize_entity_density(4.0), 100)
-        self.assertEqual(normalize_entity_density(99), 100)
-        self.assertEqual(normalize_entity_density(-1), 0)
-        self.assertEqual(normalize_factual_density(2.5), 50)
-        self.assertEqual(normalize_factual_density(5.0), 100)
-        self.assertEqual(normalize_factual_density(None), 0)
+        self.assertEqual(normalize_statistics(0), 0)
+        self.assertEqual(normalize_statistics(2.5), 50)
+        self.assertEqual(normalize_statistics(5.0), 100)
+        self.assertEqual(normalize_statistics(99), 100)
+        self.assertEqual(normalize_statistics(-1), 0)
+        self.assertEqual(normalize_statistics(None), 0)
+        self.assertEqual(normalize_quotations(1.0), 50)
+        self.assertEqual(normalize_quotations(2.0), 100)
+        self.assertEqual(normalize_source_citations(1.0), 50)
+        self.assertEqual(normalize_source_citations(2.0), 100)
         self.assertEqual(normalize_readability(-30), 0)
         self.assertEqual(normalize_readability(140), 100)
         self.assertEqual(normalize_readability("bad"), 0)
-
-    def test_citation_quality(self):
-        self.assertEqual(normalize_citation_quality(0, 0), 0)
-        self.assertEqual(normalize_citation_quality(5, 0), 60)
-        self.assertEqual(normalize_citation_quality(10, 10), 100)
-        self.assertEqual(normalize_citation_quality(3, 5), 36 + 20)
 
     def test_credibility(self):
         self.assertEqual(credibility_score({
@@ -67,44 +75,107 @@ class GeoScoreTests(unittest.TestCase):
         self.assertEqual(credibility_score({"has_author_byline": False}), 0)
 
     def test_overall_score_math(self):
+        weights = {"answer_relevance": 0.4, "statistics": 0.2, "quotations": 0.1,
+                   "source_citations": 0.2, "readability": 0.1}
         geo = compute_geo_score(
-            structure_score=80, readability_flesch=60, semantic_relevance=50,
-            credibility=70, entity_density=2.0, factual_density=2.5,
-            authoritative_links=5, external_links=10,
+            answer_relevance=50, passage_statistics=2.5, passage_quotations=1.0,
+            passage_citations=1.0, passage_readability=60, weights=weights,
         )
         self.assertEqual(geo["signals"], {
-            "structure": 80.0, "semantic_relevance": 50.0, "citation_quality": 100.0,
-            "factual_density": 50.0, "entity_coverage": 50.0, "credibility": 70.0,
-            "readability": 60.0,
+            "answer_relevance": 50.0, "statistics": 50.0, "quotations": 50.0,
+            "source_citations": 50.0, "readability": 60.0,
         })
-        self.assertAlmostEqual(geo["overall_geo_score"], 66.8, places=2)
-        self.assertEqual(geo["weakest_signal"], "semantic_relevance")
-        self.assertEqual(geo["raw_metrics"]["authoritative_links"], 5)
-        self.assertEqual(geo["raw_metrics"]["entity_density"], 2.0)
-        self.assertEqual(geo["raw_metrics"]["factual_density"], 2.5)
-        self.assertIn("weights_used", geo)
+        self.assertAlmostEqual(geo["overall_geo_score"], 51.0, places=2)
+        self.assertEqual(geo["weakest_signal"], "answer_relevance")
+        self.assertEqual(geo["raw_metrics"]["passage_statistics"], 2.5)
+        self.assertEqual(geo["raw_metrics"]["passage_quotations"], 1.0)
+        self.assertEqual(geo["raw_metrics"]["passage_citations"], 1.0)
+        self.assertEqual(geo["raw_metrics"]["passage_readability"], 60.0)
+        self.assertEqual(geo["weights_used"], weights)
         self.assertIn("weighted_contributions", geo)
+        self.assertIn("signal_references", geo)
 
     def test_overall_score_is_bounded(self):
-        low = compute_geo_score(0, -50, 0, 0, 0, 0, 0, 0)
-        high = compute_geo_score(100, 200, 100, 100, 50, 50, 99, 99)
+        low = compute_geo_score(0, 0, 0, 0, -50)
+        high = compute_geo_score(200, 50, 50, 50, 200)
         self.assertEqual(low["overall_geo_score"], 0.0)
         self.assertEqual(high["overall_geo_score"], 100.0)
+
+
+class EvidenceFeatureTests(unittest.TestCase):
+    def test_split_passages_overlaps_and_handles_short_text(self):
+        self.assertEqual(split_passages(""), [])
+        self.assertEqual(split_passages("one two three"), ["one two three"])
+        text = " ".join(str(i) for i in range(165))
+        chunks = split_passages(text, size=110, stride=55)
+        self.assertEqual(len(chunks), 2)
+        self.assertEqual(len(chunks[0].split()), 110)
+        self.assertTrue(chunks[0].endswith("109"))
+        self.assertTrue(chunks[1].startswith("55"))
+
+    def test_counts(self):
+        self.assertEqual(count_statistics("Revenue grew 25% to $4.5 million in 2024."), 3)
+        self.assertEqual(count_statistics("No numbers here."), 0)
+        text = 'He said "the market grew sharply last year" and wrote "ok".'
+        self.assertEqual(count_quotations(text), 1)  # "ok" is shorter than three words
+        self.assertEqual(count_quotations("no quotes at all"), 0)
+        # numbered reference + author-year + "study by" + "et al." each count once
+        self.assertEqual(count_source_citations(
+            "As shown in the study by Smith et al. (Smith, 2023) and earlier work [1]."), 4)
+        self.assertEqual(count_source_citations("Plain sentence with no references."), 0)
+
+    def test_passage_features_and_query_coverage(self):
+        passage = (
+            'A 2024 survey by Harvard found that 62% of teams use AI. '
+            'The lead author said "adoption doubled in one year" in the report.'
+        )
+        feats = passage_features(passage, "how many teams use AI")
+        self.assertGreater(feats["passage_statistics"], 0)
+        self.assertEqual(feats["passage_quotations"], round(1 / len(passage.split()) * 100, 2))
+        self.assertGreater(feats["passage_citations"], 0)
+        self.assertEqual(feats["passage_words"], len(passage.split()))
+        self.assertGreater(feats["passage_query_coverage"], 50)
+        self.assertEqual(query_coverage("teams use ai", "the and of"), 0.0)
+        self.assertEqual(passage_features("", "q")["passage_statistics"], 0.0)
+
+    def test_retrieve_passage_picks_the_most_relevant_chunk(self):
+        class FakeModel:
+            def encode(self, texts, **kwargs):
+                rows = []
+                for t in texts:
+                    rows.append([1.0, 0.0] if t == "what is geo" else
+                                ([0.9, 0.1] if "answer" in t else [0.1, 0.9]))
+                arr = np.asarray(rows, dtype=float)
+                return arr / np.linalg.norm(arr, axis=1, keepdims=True)
+
+        model = FakeModel()
+        text = " ".join(["filler"] * 55 + ["answer"] + ["filler"] * 54 + ["filler"] * 65)
+        out = retrieve_passage(text, "what is geo", model=model)
+        self.assertIn("answer", out["passage"])
+        self.assertEqual(out["n_passages"], len(split_passages(text)))
+        self.assertGreater(out["similarity"], 0.9)
+        evidence = analyze_passage_evidence(text, "what is geo", model=model)
+        self.assertAlmostEqual(evidence["answer_relevance"], round(out["similarity"] * 100, 2), places=1)
+        self.assertIn("passage_statistics", evidence)
 
 
 class PipelineTests(unittest.TestCase):
     def test_model_feature_vector_matches_schema(self):
         metrics = {
-            "structure_score": 75, "readability_flesch": 55, "semantic_relevance": 62,
-            "credibility": 60, "ad_density_percent": 2, "word_count": 900,
-            "has_author": True, "has_meta_description": False, "has_structured_data": True,
-            "image_alt_coverage_percent": None, "entity_density": 2.2, "factual_density": 3.1,
-            "external_links": 8, "authoritative_links": 3,
+            "answer_relevance": 62, "passage_statistics": 3.1, "passage_readability": 55,
+            "passage_words": 108, "structure_score": 75, "credibility": 60,
+            "ad_density_percent": 2, "word_count": 900, "has_author": True,
+            "has_structured_data": True, "entity_density": 2.2, "external_links": 8,
+            "authoritative_links": 3,
         }
         vector = _build_model_features(metrics)
         self.assertEqual(list(vector.keys()), MODEL_FEATURES)
         self.assertEqual(vector["has_author"], 1)
-        self.assertEqual(vector["image_alt_coverage_percent"], 0.0)
+        self.assertEqual(vector["answer_relevance"], 62)
+        self.assertEqual(vector["passage_statistics"], 3.1)
+        self.assertEqual(vector["passage_quotations"], 0.0)
+        self.assertEqual(vector["passage_citations"], 0.0)
+        self.assertEqual(vector["passage_words"], 108)
         self.assertEqual(vector["entity_density"], 2.2)
         self.assertEqual(vector["authoritative_links"], 3)
 
@@ -117,20 +188,21 @@ class PipelineTests(unittest.TestCase):
 class RecommendTests(unittest.TestCase):
     GEO = {
         "url": "https://example.com/a", "target_query": "example topic", "overall_geo_score": 42.0,
-        "weakest_signal": "factual_density",
-        "signals": {"structure": 60, "semantic_relevance": 55, "citation_quality": 30,
-                    "factual_density": 20, "entity_coverage": 40, "credibility": 45, "readability": 50},
-        "raw_metrics": {"readability_flesch": 45.0, "semantic_relevance": 55.0, "entity_density": 1.2,
-                        "factual_density": 1.0, "authoritative_links": 1, "external_links": 3, "credibility": 45},
+        "weakest_signal": "statistics",
+        "signals": {"answer_relevance": 55, "statistics": 20, "quotations": 40,
+                    "source_citations": 30, "readability": 50},
+        "raw_metrics": {"answer_relevance": 55.0, "passage_statistics": 1.0,
+                        "passage_quotations": 0.8, "passage_citations": 0.6,
+                        "passage_readability": 45.0},
     }
 
     def test_prompt_uses_measured_signals(self):
         import recommend
         prompt = recommend.build_prompt(self.GEO, "page excerpt")
-        self.assertIn("Factual density: 20 / 100", prompt)
-        self.assertIn("factual_density", prompt)
-        self.assertIn("named entities per 100 words", prompt)
-        self.assertIn("numbers/statistics per 100 words", prompt)
+        self.assertIn("Statistics in the passage: 20 / 100", prompt)
+        self.assertIn("The weakest signal is: statistics", prompt)
+        self.assertIn("1.0 per 100 words", prompt)
+        self.assertIn("Quoted statements in the passage", prompt)
         self.assertIn("page excerpt", prompt)
 
     def test_fallback_prioritises_weakest_measured_signal(self):
@@ -142,14 +214,23 @@ class RecommendTests(unittest.TestCase):
         self.assertIn("1.0", recs[0]["issue"])
         self.assertEqual(recs[0]["priority"], "high")
 
+    def test_fallback_returns_low_priority_when_all_signals_are_healthy(self):
+        import recommend
+        strong = dict(self.GEO, signals={k: 85 for k in self.GEO["signals"]})
+        recs = recommend.fallback_recommendations(strong)
+        self.assertEqual(len(recs), 1)
+        self.assertEqual(recs[0]["priority"], "low")
+
 
 class PredictTests(unittest.TestCase):
     def test_build_vector_fills_missing_and_bad_values(self):
-        names = ["structure_score", "factual_density", "has_author"]
-        vector = predict.build_vector({"structure_score": 55, "factual_density": float("nan")}, names)
+        names = ["answer_relevance", "passage_statistics", "has_author"]
+        vector = predict.build_vector(
+            {"answer_relevance": 55, "passage_statistics": float("nan")}, names
+        )
         self.assertEqual(vector.shape, (1, 3))
         self.assertEqual(float(vector[0][0]), 55.0)
-        self.assertEqual(float(vector[0][1]), FEATURE_DEFAULTS["factual_density"])
+        self.assertEqual(float(vector[0][1]), FEATURE_DEFAULTS["passage_statistics"])
         self.assertEqual(float(vector[0][2]), 0.0)
 
     def test_build_vector_handles_none(self):
@@ -164,11 +245,11 @@ class PredictTests(unittest.TestCase):
         if not status.get("available"):
             self.skipTest(f"model artifact not available: {status.get('detail')}")
         result = predict.predict_citation({
-            "structure_score": 80, "readability_flesch": 50, "semantic_relevance": 70,
-            "credibility": 60, "ad_density_percent": 1, "word_count": 1200,
-            "has_author": 1, "has_meta_description": 1, "has_structured_data": 1,
-            "image_alt_coverage_percent": 80, "entity_density": 2.5, "factual_density": 3.0,
-            "external_links": 10, "authoritative_links": 4,
+            "answer_relevance": 70, "passage_statistics": 3.0, "passage_quotations": 1.0,
+            "passage_citations": 0.8, "passage_readability": 55, "passage_words": 110,
+            "structure_score": 80, "credibility": 60, "ad_density_percent": 1,
+            "word_count": 1200, "has_author": 1, "has_structured_data": 1,
+            "entity_density": 2.5, "external_links": 10, "authoritative_links": 4,
         })
         self.assertGreaterEqual(result["probability"], 0.0)
         self.assertLessEqual(result["probability"], 1.0)
@@ -306,8 +387,9 @@ class ApiTests(unittest.TestCase):
     def test_analyze_returns_result_without_db(self):
         fake = {
             "url": "https://example.com/a", "target_query": "example",
-            "overall_geo_score": 50.0, "signals": {"structure": 50.0},
-            "metrics": {}, "model_features": {}, "page": {"domain": "example.com"},
+            "overall_geo_score": 50.0, "signals": {"answer_relevance": 50.0},
+            "metrics": {}, "model_features": {"answer_relevance": 50},
+            "page": {"domain": "example.com"},
             "recommendations": [], "recommendations_error": None,
         }
         prediction = {"probability": 0.42, "model_version": "test-v1", "feature_importance": []}
@@ -325,7 +407,7 @@ class ApiTests(unittest.TestCase):
         self.assertNotIn("persistence_error", body)
         run.assert_called_once()
         predict_mock.assert_called_once()
-        self.assertEqual(predict_mock.call_args.args[0]["structure_score"], 50.0)
+        self.assertEqual(predict_mock.call_args.args[0]["answer_relevance"], 50)
         discover.assert_called_once_with("example", own_url="https://example.com/a", limit=5)
 
     def test_analyze_can_skip_competitors_and_survives_prediction_failure(self):
@@ -419,8 +501,8 @@ class TrainTests(unittest.TestCase):
         rows = []
         for i in range(40):
             f = {k: float(rng.uniform(0, 100)) for k in MODEL_FEATURES}
-            f.update({"has_author": int(i % 2), "has_meta_description": 1, "has_structured_data": 0})
-            y = int(f["structure_score"] > 50)
+            f.update({"has_author": int(i % 2), "has_structured_data": 0})
+            y = int(f["answer_relevance"] > 50)
             rows.append({
                 "query": f"q{i % 5}", "url": f"https://example.com/{i}", **f,
                 "runs": 3, "cited_runs": 3 * y, "cited_rate": y, "cited": y,
@@ -436,8 +518,9 @@ class TrainTests(unittest.TestCase):
         metrics = artifact["metrics"]
         self.assertEqual(metrics["rows"], 40)
         self.assertEqual(metrics["cv_folds"], 4)
-        self.assertIn("stratified 4-fold", metrics["evaluation"])
+        self.assertIn("question-grouped stratified 4-fold", metrics["evaluation"])
         self.assertEqual(len(metrics["fold_roc_auc"]), 4)
+        self.assertIn("average_precision", metrics)
         self.assertIsInstance(metrics["warnings"], list)
         self.assertEqual(artifact["feature_names"], MODEL_FEATURES)
         self.assertTrue(0.0 <= metrics["roc_auc"] <= 1.0)

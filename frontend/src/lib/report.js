@@ -68,8 +68,17 @@ export function buildReportHtml(entry) {
     : `<p class="note">There wasn’t enough text to pick out main topics.</p>`;
 
   const m = d.metrics || {};
-  const entities = p.entity_density ?? m.entity_density;
-  const facts = p.factual_density ?? m.factual_density;
+  const ep = d.evidence_passage || {};
+  const epText = ep.text || "";
+  const hasPassage = epText.length > 0;
+  const passageDetails = [
+    ["Answer relevance (best passage)", typeof m.answer_relevance === "number" ? `${fmtScore(m.answer_relevance)} / 100` : "Not measured"],
+    ["Numbers / statistics per 100 words", typeof m.passage_statistics === "number" ? fmtScore(m.passage_statistics, 2) : "Not measured"],
+    ["Quotations per 100 words", typeof m.passage_quotations === "number" ? fmtScore(m.passage_quotations, 2) : "Not measured"],
+    ["Inline source citations per 100 words", typeof m.passage_citations === "number" ? fmtScore(m.passage_citations, 2) : "Not measured"],
+    ["Passage readability (Flesch)", typeof m.passage_readability === "number" ? fmtScore(m.passage_readability) : "Not measured"],
+    ["Passage length", typeof m.passage_words === "number" ? `${m.passage_words} words` : "Not measured"],
+  ].map(([k, v]) => `<tr><td>${esc(k)}</td><td>${esc(v)}</td></tr>`).join("");
   const authLinks = p.authoritative_links ?? m.authoritative_links;
   const extLinks = p.external_links ?? m.external_links;
   const flesch = p.readability_flesch ?? m.readability_flesch;
@@ -77,15 +86,16 @@ export function buildReportHtml(entry) {
     ["Website", p.domain || hostOf(d.url)],
     ["Words of text", typeof p.word_count === "number" ? p.word_count.toLocaleString() : "—"],
     ["Author byline", p.has_author ? "Detected" : "Not detected"],
-    ["Meta description", p.has_meta_description ? "Present" : "Missing"],
     ["Structured data", p.has_structured_data ? "Detected" : "Not detected"],
     ["Ads and promotions", `${p.ad_density_percent ?? 0}%`],
-    ["Flesch Reading Ease", typeof flesch === "number" ? fmtScore(flesch) : "Not measured"],
-    ["Named entities per 100 words", typeof entities === "number" ? fmtScore(entities, 2) : "Not measured"],
-    ["Numbers / statistics per 100 words", typeof facts === "number" ? fmtScore(facts, 2) : "Not measured"],
+    ["Whole-page Flesch Reading Ease", typeof flesch === "number" ? fmtScore(flesch) : "Not measured"],
     ["Authoritative links", typeof authLinks === "number" ? String(authLinks) : "Not measured"],
     ["External links", typeof extLinks === "number" ? String(extLinks) : "Not measured"],
   ].map(([k, v]) => `<tr><td>${esc(k)}</td><td>${esc(v)}</td></tr>`).join("");
+  const passageBlock = hasPassage
+    ? `<p class="note">The passage below is the part of the page an answer engine is most likely to retrieve for the topic. Statistics, quotations, source citations and readability are measured on it.</p>
+       <p style="background:#fff;border:1px solid #E8E6F0;border-radius:10px;padding:14px 16px">${esc(epText)}</p>`
+    : `<p class="note">No retrieved passage is stored for this report.</p>`;
 
   // Citation probability (from the XGBoost model captured with the analysis)
   const cit = d.citation_prediction;
@@ -164,6 +174,8 @@ export function buildReportHtml(entry) {
 
   <h2>Identified issues</h2>${issues}
   <h2>Main topics</h2>${topics}
+  <h2>Evidence in the retrieved passage</h2>${passageBlock}
+  <table style="margin-top:12px"><tbody>${passageDetails}</tbody></table>
   <h2>Page profile</h2><table><tbody>${profile}</tbody></table>
 
   <h2>Competitor landscape</h2>${competitors}

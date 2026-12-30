@@ -1,0 +1,28 @@
+{
+  "signals": [
+    "answer_relevance",
+    "statistics",
+    "quotations",
+    "source_citations",
+    "readability"
+  ],
+  "weights": {
+    "answer_relevance": 0.7696,
+    "statistics": 0.0,
+    "quotations": 0.0,
+    "source_citations": 0.0,
+    "readability": 0.2304
+  },
+  "intercept": -2.0747,
+  "raw_coefficients": {
+    "answer_relevance": 0.0254,
+    "statistics": 0.0,
+    "quotations": 0.0,
+    "source_citations": 0.0,
+    "readability": 0.0076
+  },
+  "rows": 202,
+  "queries": 30,
+  "cited_share": 0.3119,
+  "l2": 0.5
+}

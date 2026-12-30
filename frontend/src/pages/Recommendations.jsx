@@ -17,7 +17,7 @@ export function RecommendationsPanel({ entry = null }) {
     return (
       <Card>
         <EmptyState icon={ListChecks} title="Analyze a page first" actions={<Link className="btn" to="/analyze">Analyze a website</Link>}>
-          Recommendations are generated from a page’s score breakdown and an excerpt of its text.
+          Recommendations are generated from a page’s score breakdown and the passage an answer engine retrieves for its topic.
         </EmptyState>
       </Card>
     );

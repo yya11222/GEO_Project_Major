@@ -35,6 +35,11 @@ def _load_artifact(path=MODEL_PATH):
     required = {"model", "feature_names", "model_version"}
     if not required.issubset(artifact.keys()):
         raise PredictorUnavailable("Prediction model artifact is incomplete.")
+    if list(artifact.get("feature_names") or []) != list(MODEL_FEATURES):
+        raise PredictorUnavailable(
+            "The saved citation model was trained on an older feature set. "
+            "Retrain it with: python validate_geo_v2.py && python train_model.py"
+        )
     return artifact
 
 
@@ -115,18 +120,19 @@ def feature_vector_from_analysis(analysis: dict) -> dict:
         page = analysis.get("page") or {}
         signals = analysis.get("signals") or {}
         features = {
-            "structure_score": metrics.get("structure_score", signals.get("structure", 0)),
-            "readability_flesch": metrics.get("readability_flesch", page.get("readability_flesch", 0)),
-            "semantic_relevance": metrics.get("semantic_relevance", signals.get("semantic_relevance", 0)),
-            "credibility": metrics.get("credibility", signals.get("credibility", 0)),
+            "answer_relevance": metrics.get("answer_relevance", signals.get("answer_relevance", 0)),
+            "passage_statistics": metrics.get("passage_statistics", 0),
+            "passage_quotations": metrics.get("passage_quotations", 0),
+            "passage_citations": metrics.get("passage_citations", 0),
+            "passage_readability": metrics.get("passage_readability", signals.get("readability", 0)),
+            "passage_words": metrics.get("passage_words", 0),
+            "structure_score": metrics.get("structure_score", page.get("structure_score", 0)),
+            "credibility": metrics.get("credibility", page.get("credibility", 0)),
             "ad_density_percent": metrics.get("ad_density_percent", page.get("ad_density_percent", 0)),
             "word_count": metrics.get("word_count", page.get("word_count", 0)),
             "has_author": int(bool(metrics.get("has_author", page.get("has_author")))),
-            "has_meta_description": int(bool(metrics.get("has_meta_description", page.get("has_meta_description")))),
             "has_structured_data": int(bool(metrics.get("has_structured_data", page.get("has_structured_data")))),
-            "image_alt_coverage_percent": metrics.get("image_alt_coverage_percent", 0) or 0,
             "entity_density": metrics.get("entity_density", page.get("entity_density", 0)),
-            "factual_density": metrics.get("factual_density", page.get("factual_density", 0)),
             "external_links": metrics.get("external_links", page.get("external_links", 0)),
             "authoritative_links": metrics.get("authoritative_links", page.get("authoritative_links", 0)),
         }

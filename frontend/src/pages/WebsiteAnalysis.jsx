@@ -9,13 +9,13 @@ import UrlForm from "../components/UrlForm";
 
 const STAGES = [
   { title: "Fetching and reading the page", detail: "Validating the public URL, downloading the HTML and extracting the main text.", at: 0 },
-  { title: "Measuring content evidence", detail: "Headings, readability, entities, statistics, outbound links, author and metadata.", at: 2 },
-  { title: "Scoring GEO and citation likelihood", detail: "Combining the seven weighted signals and running the XGBoost citation model.", at: 6 },
+  { title: "Retrieving the answer passage and measuring evidence", detail: "Finding the passage that best matches the topic and counting its statistics, quotations, inline source citations and readability.", at: 2 },
+  { title: "Scoring GEO and citation likelihood", detail: "Combining the five weighted passage-evidence signals and running the XGBoost citation model.", at: 6 },
   { title: "Finding competitors and recommendations", detail: "Searching for top-ranking pages on the same topic and generating prioritized advice.", at: 11 },
 ];
 
 const INCLUDED = [
-  { icon: Target, text: "Weighted GEO score with the raw evidence behind all seven signals" },
+  { icon: Target, text: "Weighted GEO score with the raw evidence behind all five passage signals and the retrieved passage itself" },
   { icon: Sparkles, text: "Citation probability estimate, SHAP-style feature contributions and model quality notes" },
   { icon: Users, text: "Real competitor discovery and a side-by-side comparison on the same topic" },
   { icon: FileSearch, text: "Prioritized recommendations, saved report history and a downloadable summary" },
@@ -155,7 +155,7 @@ export default function WebsiteAnalysis() {
           </Card>
           <Card title="Good to know">
             <ul className="tips-list">
-              <li><strong>Topic matters.</strong> Semantic relevance, competitor discovery and comparison all use the topic you enter. Leave it blank and CITELINE uses the page’s main heading.</li>
+              <li><strong>Topic matters.</strong> Passage retrieval (answer relevance), competitor discovery and comparison all use the topic you enter. Leave it blank and CITELINE uses the page’s main heading.</li>
               <li><strong>Some pages block bots.</strong> If a site refuses automated requests you will get a clear fetch error instead of a partial or invented report.</li>
               <li><strong>Honest AI fallback.</strong> If Gemini is unavailable, recommendations come from measured rules and are labelled as rule-based.</li>
             </ul>

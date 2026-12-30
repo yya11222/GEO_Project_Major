@@ -14,7 +14,7 @@ export function RadarProfile({ series, height = 260 }) {
     return o;
   });
   return (
-    <div style={{ height }} role="img" aria-label="Radar chart of the seven scoring areas">
+    <div style={{ height }} role="img" aria-label="Radar chart of the scoring areas">
       <ResponsiveContainer width="100%" height="100%">
         <RadarChart data={data} outerRadius="62%" margin={{ top: 14, right: 56, bottom: 14, left: 56 }}>
           <PolarGrid stroke={C.line} />
@@ -74,7 +74,7 @@ export function ComparisonChart({ rows }) {
     return o;
   });
   return (
-    <div style={{ height: 320 }} role="img" aria-label="Grouped bar chart comparing the seven areas across websites">
+    <div style={{ height: 320 }} role="img" aria-label="Grouped bar chart comparing the scoring areas across websites">
       <ResponsiveContainer width="100%" height="100%">
         <BarChart data={data} margin={{ top: 8, right: 8, bottom: 0, left: -12 }}>
           <CartesianGrid vertical={false} stroke={C.line} />

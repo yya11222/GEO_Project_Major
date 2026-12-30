@@ -1,31 +1,30 @@
 export const BRAND = { name: "CITELINE", tagline: "AI search visibility" };
 
 /**
- * The seven scoring dimensions. `weight` mirrors DEFAULT_WEIGHTS in backend/geo_score.py
- * (developer note: keep both in sync). Labels and text are user-facing plain language.
- * Order here drives the colour order in lib/colors.js and every chart on the site.
+ * The five GEO v2 evidence signals, measured on the passage an answer engine
+ * retrieves for the target query. `weight` mirrors DEFAULT_WEIGHTS in
+ * backend/geo_score.py (developer note: keep both in sync). The weights were
+ * fitted by non-negative logistic regression on 202 passage-level Gemini
+ * citation labels (30 questions); statistics, quotations and source citations
+ * received zero weight in that fit, so they are measured but do not move the
+ * score. Labels and text are user-facing plain language. Order here drives the
+ * colour order in lib/colors.js and every chart on the site.
  */
 export const SIGNALS = [
-  { key: "structure", label: "Structure", short: "Structure", weight: 0.18,
-    blurb: "How clearly the page is organized: headings, lists, short paragraphs, structured data and image descriptions.",
-    improve: "Add clear headings, lists and short paragraphs so the page has an obvious outline." },
-  { key: "semantic_relevance", label: "Semantic relevance", short: "Semantic", weight: 0.18,
-    blurb: "How closely the page content matches the topic you want it to be found for (SBERT similarity).",
-    improve: "Answer the topic directly in the opening paragraphs and stay focused on it." },
-  { key: "factual_density", label: "Factual density", short: "Facts", weight: 0.14,
-    blurb: "How many concrete numbers, statistics and percentages the page gives per 100 words.",
-    improve: "Add concrete figures, dates, percentages or research findings and say where each one comes from." },
-  { key: "entity_coverage", label: "Entity coverage", short: "Entities", weight: 0.12,
-    blurb: "How many distinct named people, organisations, products and places the page mentions per 100 words.",
-    improve: "Name the specific people, organisations, products and standards that are relevant to the topic." },
-  { key: "citation_quality", label: "Citation quality", short: "Citations", weight: 0.16,
-    blurb: "Links in the page body to authoritative sources (government, academic, standards, research) and other external references.",
-    improve: "Link key claims to authoritative primary sources such as government, academic or recognised research sites." },
-  { key: "credibility", label: "Credibility", short: "Credibility", weight: 0.12,
-    blurb: "Trust signals: an author name, a page description, structured data and how few ads clutter the page.",
-    improve: "Add an author name, meta description and schema.org structured data, and reduce ads and promotions." },
-  { key: "readability", label: "Readability", short: "Readability", weight: 0.10,
-    blurb: "How easy the text is to read (Flesch Reading Ease).",
+  { key: "answer_relevance", label: "Answer relevance", short: "Relevance", weight: 0.7696,
+    blurb: "How closely the page passage that best matches your topic actually relates to that topic (SBERT similarity between the query and the retrieved passage).",
+    improve: "Add a short passage that answers the target question directly, using the question's own words, near the top of the page." },
+  { key: "statistics", label: "Statistics", short: "Statistics", weight: 0,
+    blurb: "Numbers, percentages and measured figures in that passage, per 100 words. Published GEO experiments support this signal, but it received zero weight in our 202-pair validation.",
+    improve: "Add concrete figures, percentages, dates or research findings and say where each one comes from." },
+  { key: "quotations", label: "Quotations", short: "Quotes", weight: 0,
+    blurb: "Short quoted statements from named people, documents or studies in that passage, per 100 words. Published GEO experiments support this signal, but it received zero weight in our 202-pair validation.",
+    improve: "Add short, clearly attributed quotes from named experts, documents or studies." },
+  { key: "source_citations", label: "Source citations", short: "Citations", weight: 0,
+    blurb: "Inline references to sources in that passage: named studies or reports, author-year citations, numbered references (per 100 words). Published GEO experiments support this signal, but it received zero weight in our 202-pair validation.",
+    improve: "Attribute key claims inline: name the study, report or author and year next to the fact it supports." },
+  { key: "readability", label: "Readability", short: "Readability", weight: 0.2304,
+    blurb: "How easy the passage is to read (Flesch Reading Ease).",
     improve: "Use shorter sentences and common words." },
 ];
 

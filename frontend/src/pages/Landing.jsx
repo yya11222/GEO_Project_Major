@@ -1,20 +1,20 @@
 import { Link } from "react-router-dom";
 import {
   ArrowRight, BarChart3, BookOpen, Check, Globe, Layers, Lightbulb, Link2,
-  ListTree, Network, ScanSearch, ShieldCheck, Sparkles, Target, TrendingUp, Users,
+  Network, Quote, ScanSearch, ShieldCheck, Sparkles, Target, TrendingUp, Users,
 } from "lucide-react";
 import { SIGNALS } from "../lib/constants";
 import UrlForm from "../components/UrlForm";
 import { PublicFooter, PublicNav } from "../components/public";
 
 const AREA_ICONS = {
-  structure: ListTree, readability: BookOpen, semantic_relevance: Network, credibility: ShieldCheck,
-  factual_density: BarChart3, entity_coverage: Users, citation_quality: Link2,
+  answer_relevance: Network, statistics: BarChart3, quotations: Quote,
+  source_citations: Link2, readability: BookOpen,
 };
 
 const STEPS = [
   { icon: Globe, title: "Enter a URL", text: "Paste any public page and, if you like, the topic you want it to be found for." },
-  { icon: ScanSearch, title: "We analyze the page", text: "CITELINE reads the content, scores seven GEO signals, estimates citation probability and finds real top-ranking pages for the topic." },
+  { icon: ScanSearch, title: "We analyze the page", text: "CITELINE retrieves the passage an answer engine would read, scores five evidence signals, estimates citation probability and finds real top-ranking pages for the topic." },
   { icon: Lightbulb, title: "Benchmark and improve", text: "Compare against competitors, follow prioritized recommendations and track how scores change over time." },
 ];
 
@@ -27,7 +27,7 @@ const COMPARE_ROWS = [
   {
     area: "What earns visibility",
     seo: "Keywords, backlinks, technical health and click-through rate.",
-    geo: "Extractable structure, concrete facts, named entities, authority and clear passages.",
+    geo: "Passages that answer the question directly, with statistics, quotations, cited sources and clear wording.",
   },
   {
     area: "Unit of optimization",
@@ -42,15 +42,15 @@ const COMPARE_ROWS = [
   {
     area: "Where CITELINE fits",
     seo: "Not a rank tracker. It reads the page itself, not search positions.",
-    geo: "Scores seven signals, estimates citation probability and benchmarks real competitors for the same topic.",
+    geo: "Scores five passage-evidence signals, estimates citation probability and benchmarks real competitors for the same topic.",
   },
 ];
 
 const FEATURES = [
   {
     icon: Layers, tag: "Scoring",
-    title: "Seven measured GEO signals",
-    text: "Structure, semantic relevance, factual density, entity coverage, citation quality, credibility and readability — each shown with the raw evidence behind it.",
+    title: "Five evidence signals, measured on the right passage",
+    text: "Answer relevance, statistics, quotations, inline source citations and readability - measured on the passage an answer engine actually retrieves. Weights are fitted on real citation labels (relevance and readability carry the validated weight today; the other three are published-evidence diagnostics), and every report shows the raw evidence behind each one.",
   },
   {
     icon: Target, tag: "Machine learning",
@@ -75,7 +75,7 @@ const FEATURES = [
   {
     icon: ShieldCheck, tag: "Trust",
     title: "Evidence, not black boxes",
-    text: "Every report exposes headings, entities per 100 words, statistics per 100 words, authoritative links, author, metadata and ad density. No mock data.",
+    text: "Every report exposes the retrieved passage, its statistics, quotations and inline citations per 100 words, plus page-level trust diagnostics. No mock data, and the scoring weights are fitted and validated on real citation labels.",
   },
 ];
 
